@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block content %}
+{% if lang == "de" %}
+<h1>So geht dein Kindle</h1>
+<p>Hallo! Ich bin Jana, und das ist mein Julklapp-Geschenk für dich.</p>
+
+<h2>Das Wichtigste</h2>
+<ul>
+<li><b>Tippe irgendwo auf den Bildschirm</b>, dann kommt das Menü.</li>
+<li><b>Beide Tasten zum Umblättern zusammen</b> öffnen das Menü auch mitten in einem Buch.</li>
+<li>Eine Taste zum Umblättern allein zeigt das Nächste: Abfahrten, Wetter, Heute, eine Karte.</li>
+</ul>
+
+<h2>Was er zeigt</h2>
+<ul>
+<li><b>Abfahrten &amp; Wetter</b>: Busse und Bahnen in deiner Nähe und das Wetter. Welche Haltestellen und Linien, stellst du mit dem Handy ein: im Menü auf <b>Adresse &amp; Abfahrten</b> tippen und den Code scannen.</li>
+<li><b>Heute</b>: Datum, Feiertage, Sonne und Mond. Diese Seite macht dein Kindle selbst.</li>
+<li><b>Nachrichten</b>: Familie und Freunde können dir schreiben. Tippe auf <b>Nachrichten</b>, dann auf <b>Andere zum Schreiben einladen</b>. Und ich schreibe dir selbst, an meinen Geburtstagen und zu Weihnachten. Wenn du das nicht magst, schalte es unter <b>Einstellungen</b> aus.</li>
+</ul>
+<p>Die <b>Karten</b> sind Geschichten, Rätsel und Bilder. Sie liegen auf dem Kindle und brauchen kein Internet. Im Menü heißen sie <b>Geschichten &amp; Rätsel</b>.</p>
+<p>Welche Seite immer zuerst da ist, wählst du im Menü unter <b>Einstellungen</b>, <b>Hauptseite</b>.</p>
+
+<h2>Eigene Bilder und Bücher</h2>
+<p>Tippe im Menü auf <b>Bilder &amp; Bücher senden</b> und scanne den Code. Handy und Kindle müssen im selben WLAN sein. Was du geschickt hast, kannst du dort auch wieder entfernen. Wenn die Seite auf dem Handy nicht mehr antwortet, scanne den Code noch einmal.</p>
+
+<h2>Abfahrten lesen</h2>
+<ul>
+<li><b>in 3 Min.</b>: So lange dauert es noch. Läuft der Kindle ohne Ladekabel, stehen dort Uhrzeiten, denn die stimmen auch noch später.</li>
+<li><b>pünktlich</b> oder <b>5 Min. später</b>: Diese Zeit kommt live vom Fahrzeug, die Verspätung ist schon eingerechnet.</li>
+<li><b>laut Fahrplan</b>: Hier kennt der Kindle nur den Plan.</li>
+<li><b>14:33 fällt aus</b>: Diese Fahrt kommt nicht, die anderen Zeiten in der Zeile gelten. Steht <b>Fällt aus</b> vorn, kommt keine der genannten.</li>
+<li><b>Stand</b>: So alt sind die Zeiten.</li>
+<li>Was du zu Fuß nicht mehr erreichst, steht nicht da.</li>
+</ul>
+
+<h2>Strom</h2>
+<p>Am Ladekabel bleibt der Bildschirm immer an und aktuell. Ohne Ladekabel schläft der Kindle und holt nur ab und zu Neues. Wie oft, wählst du im Menü unter <b>Einstellungen</b>. Der Einschaltknopf am Rand weckt ihn, dann holt er gleich Neues. Noch ein Druck, und er schläft wieder, auch am Ladekabel.</p>
+
+<h2>Licht</h2>
+<p>Das Licht geht sanft an, wenn du den Kindle antippst oder liest. Steht er nur da, geht es nach etwa einer Minute wieder aus. Wie hell es wird, wählst du im Menü unter <b>Licht</b>.</p>
+
+<h2>Wenn etwas nicht klappt</h2>
+<ul>
+<li><b>Kein WLAN?</b> Tippe auf den Bildschirm, dann auf <b>WLAN wählen</b>, und wähle deins aus. Das Passwort steht oft auf dem Router.</li>
+<li><b>Er zeigt die normale Kindle-Startseite?</b> Tippe unten auf <b>Bibliothek</b> und dann auf <b>Jana</b>.</li>
+<li><b>Er reagiert nicht?</b> Halte den Einschaltknopf etwa 15 Sekunden gedrückt, bis er neu startet. Das dauert ein bis zwei Minuten. Danach: <b>Bibliothek</b>, <b>Jana</b>.</li>
+</ul>
+
+<h2>Wie lange geht das?</h2>
+<p>Abfahrten und Nachrichten von Familie und Freunden kommen gut ein Jahr lang. Alles andere bleibt: die Seite „Heute“, deine Bücher, Geschichten, Rätsel und Bilder. Und ich schreibe dir weiter.</p>
+
+<h2>Den Kindle weiterschenken</h2>
+<p>Entferne zuerst unter <b>Bilder &amp; Bücher senden</b>, was du geschickt hast. Dann schreib eine E-Mail, siehe <b>Fragen?</b> unten. Wer den Server betreibt, löscht deine Adresse und alle Nachrichten, und der Kindle begrüßt den neuen Menschen wie am ersten Tag.</p>
+
+<h2>Was der Server über dich weiß</h2>
+<ul>
+<li><b>Deine Adresse</b> und den Namen, den du dem Ort gibst. Der Fahrplandienst Transitous bekommt die Adresse für die Abfahrten, der Wetterdienst Open-Meteo nur die ungefähre Gegend. Was du bei der Suche nach der Adresse eintippst, bekommt Transitous, und das Schweizer Bundesamt swisstopo, wenn die Adresse in der Schweiz liegen kann. Keiner von ihnen erfährt, wer du bist.</li>
+<li><b>Die Nachrichten</b> von Familie und Freunden.</li>
+<li>Wie es dem Kindle geht, zum Beispiel sein Akkustand.</li>
+</ul>
+<p>Wer den Server betreibt, kann das alles sehen. Sonst bekommt es niemand, und es gibt keine Werbung. Wenn das Online-Jahr vorbei ist, wird der Server abgeschaltet.</p>
+
+<h2>Fragen?</h2>
+<p>Schreib{{ " " ~ settings.giver if settings.giver }} eine E-Mail:</p>
+{% else %}
+<h1>How your Kindle works</h1>
+<p>Hi! I'm Jana, and this is my Julklapp present for you.</p>
+
+<h2>The most important things</h2>
+<ul>
+<li><b>Tap anywhere on the screen</b> and the menu appears.</li>
+<li><b>Both page buttons together</b> open the menu too, even inside a book.</li>
+<li>One page button alone shows what is next: departures, weather, Today, a card.</li>
+</ul>
+
+<h2>What it shows</h2>
+<ul>
+<li><b>Departures &amp; weather</b>: buses and trains near you, and the weather. Choose the stops and lines with your phone: tap <b>Address &amp; departures</b> in the menu and scan the code.</li>
+<li><b>Today</b>: the date, holidays, the sun and the moon. Your Kindle makes this page itself.</li>
+<li><b>Messages</b>: family and friends can write to you. Tap <b>Messages</b>, then <b>Invite others to write</b>. And I write to you myself, on my birthdays and at Christmas. If you don't like that, switch it off under <b>Settings</b>.</li>
+</ul>
+<p>The <b>cards</b> are stories, puzzles and pictures. They are stored on the Kindle and need no internet. In the menu they are called <b>Stories &amp; puzzles</b>.</p>
+<p>Choose which page always comes first under <b>Settings</b>, <b>Main page</b> in the menu.</p>
+
+<h2>Your own pictures and books</h2>
+<p>Tap <b>Send pictures &amp; books</b> in the menu and scan the code. The phone and the Kindle must be on the same Wi-Fi. You can also remove there what you have sent. If the page on the phone stops answering, scan the code again.</p>
+
+<h2>Reading the departures</h2>
+<ul>
+<li><b>in 3 min</b>: the time you have left. Without the charger the Kindle shows clock times instead, because they are still true later.</li>
+<li><b>on time</b> or <b>5 min late</b>: this time comes live from the vehicle, and the delay is already counted in.</li>
+<li><b>by timetable</b>: here the Kindle only knows the plan.</li>
+<li><b>14:33 is cancelled</b>: this one does not come, the other times in the row are right. If the row begins with <b>Cancelled</b>, none of the times in it comes.</li>
+<li><b>as of</b>: how old the times are.</li>
+<li>What you can no longer reach on foot is left out.</li>
+</ul>
+
+<h2>Power</h2>
+<p>With the charger the screen always stays on and up to date. Without it the Kindle sleeps and only fetches something new now and then. Choose how often under <b>Settings</b> in the menu. The power button on the edge wakes it, and it fetches something new at once. Press it again and it goes back to sleep, also with the charger.</p>
+
+<h2>Light</h2>
+<p>The light comes on softly when you tap the Kindle or read. When it just stands there, the light goes off again after about a minute. Choose how bright it gets under <b>Light</b> in the menu.</p>
+
+<h2>When something does not work</h2>
+<ul>
+<li><b>No Wi-Fi?</b> Tap the screen, then <b>Choose Wi-Fi</b>, and pick yours. The password is often on the router.</li>
+<li><b>It shows the normal Kindle home screen?</b> Tap <b>Library</b> at the bottom, then <b>Jana</b>.</li>
+<li><b>It does not react?</b> Hold the power button for about 15 seconds, until it restarts. That takes one to two minutes. Then: <b>Library</b>, <b>Jana</b>.</li>
+</ul>
+
+<h2>How long does this last?</h2>
+<p>Departures and messages from family and friends arrive for a little over a year. Everything else stays: the Today page, your books, stories, puzzles and pictures. And I will keep writing to you.</p>
+
+<h2>Giving this Kindle to someone else</h2>
+<p>First remove what you sent, under <b>Send pictures &amp; books</b>. Then send an e-mail, see <b>Questions?</b> below. Whoever runs the server deletes your address and all messages, and the Kindle greets its new person like on the first day.</p>
+
+<h2>What the server knows about you</h2>
+<ul>
+<li><b>Your address</b> and the name you give the place. The timetable service Transitous gets the address for the departures, the weather service Open-Meteo only the rough area. What you type to find the address goes to Transitous, and to the Swiss federal office swisstopo if the address can be in Switzerland. None of them learns who you are.</li>
+<li><b>The messages</b> from family and friends.</li>
+<li>How the Kindle is doing, such as its battery level.</li>
+</ul>
+<p>Whoever runs the server can see all of this. Nobody else gets it, and there are no ads. When the online year is over, the server is switched off.</p>
+
+<h2>Questions?</h2>
+<p>Write an e-mail{{ " to " ~ settings.giver if settings.giver }}:</p>
+{% endif %}
+<p class="mail" id="address" role="status"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="38" height="28" rx="4"/><path d="M6 13l18 14 18-14"/></svg><img src="/help/address.png" alt="{{ t("mail_picture") }}"></p>
+<button type="button" id="mail" data-address="{{ mirrored }}" data-subject="{{ t("site") }}" hidden>{{ t("mail_write") }}</button>
+<p class="small back">{{ t("data_from", source="") }}<a href="https://transitous.org/sources/">Transitous</a>, <a href="https://open-meteo.com/">Open-Meteo</a>, <a href="https://www.swisstopo.admin.ch/">©swisstopo</a>{% if settings.source_url %} · <a href="{{ settings.source_url }}">{{ t("source_code") }}</a>{% endif %}</p>
+{% endblock %}

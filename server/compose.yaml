@@ -1,0 +1,25 @@
+# Production: `docker compose up -d --build` in this folder. README.md has the steps around it.
+# The container speaks plain HTTP on the host's loopback address; a reverse proxy on the same host
+# adds HTTPS. The values come from a file `.env` next to this one.
+services:
+  jana:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8642:8642"
+    environment:
+      JANA_PUBLIC_URL: ${JANA_PUBLIC_URL:?the address of the server, such as https://jana.example.org}
+      JANA_CONTACT: ${JANA_CONTACT:?the e-mail address for questions}
+      JANA_GIVER: ${JANA_GIVER:-}
+      JANA_SOURCE_URL: ${JANA_SOURCE_URL:-}
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8642/health')"]
+      interval: 1m
+      timeout: 10s
+      start_period: 20s
+    logging:
+      options:
+        max-size: 10m
+        max-file: "3"

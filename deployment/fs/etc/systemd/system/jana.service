@@ -1,0 +1,34 @@
+# The server on a machine with systemd and uv, without a container. The code lies in /srv/jana, and
+# a reverse proxy on the same machine does HTTPS.
+[Unit]
+Description=Jana, the server of a family's Kindle
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=exec
+WorkingDirectory=/srv/jana/server
+# With "+" as root, because the service itself cannot write into its own code. A Python that uv
+# downloads must lie where this service can read it, so not in root's home.
+Environment=UV_PYTHON_INSTALL_DIR=/usr/local/lib/uv/python
+ExecStartPre=+/usr/local/bin/uv sync --frozen --no-dev --compile-bytecode
+ExecStart=/srv/jana/server/.venv/bin/python -m jana serve
+
+# JANA_PUBLIC_URL, JANA_CONTACT, JANA_GIVER and JANA_SOURCE_URL; server/README.md explains them.
+EnvironmentFile=/etc/default/jana
+Environment=PYTHONUNBUFFERED=1
+Environment=JANA_VAR=/var/lib/jana
+
+# Only root can read the two secrets. systemd shows this service a copy of them, in the folder %d.
+LoadCredential=server-key.pem:/etc/jana/server-key.pem
+LoadCredential=admin-password:/etc/jana/admin-password
+Environment=JANA_KEYS=%d
+
+DynamicUser=yes
+StateDirectory=jana
+StateDirectoryMode=0700
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

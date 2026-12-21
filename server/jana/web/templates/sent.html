@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ t("message_title") }}{% endblock %}
+{% block language %}{% endblock %}
+{% block content %}
+<h1>{{ t("sent_title", name=message.name) }}</h1>
+<p>{{ t("sent_today") if today else t("sent_later", day=day) }}</p>
+<blockquote>{{ message.text }}</blockquote>
+<a class="button plain" href="?lang={{ lang }}&amp;name={{ message.name|urlencode }}">{{ t("another") }}</a>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "owner.html" %}
+{% block content %}
+<h1>{{ t("stops_title") }}</h1>
+{% if options is none %}
+<p>{{ t("stops_later") }}</p>
+{% elif options %}
+{% if place.chosen_stops is none %}<p>{{ t("stops_automatic") }}</p>{% endif %}
+<p>{{ t("stops_body") }}</p>
+<form method="post">
+{% for option in options %}
+{% set stop = option.stop %}
+<div class="stop">
+<label><input type="checkbox" name="stop" value="{{ stop.name }}"{% if option.shown %} checked{% endif %}>
+<span>{{ stop.name }}<br><small>{{ t("walk", n=walk_minutes(stop.distance_m)) }}{% if not stop.lines %}, {{ t("stops_quiet") }}{% endif %}</small></span></label>
+<div class="lines">
+{% for line in stop.lines %}
+<input type="hidden" name="listed" value="{{ stop.name ~ "\t" ~ line }}">
+<label><input type="checkbox" name="line" value="{{ stop.name ~ "\t" ~ line }}"{% if line not in stop.hidden_lines %} checked{% endif %}><span>{{ line }}</span></label>
+{% endfor %}
+</div>
+</div>
+{% endfor %}
+<button>{{ t("save") }}</button>
+</form>
+{% if place.chosen_stops is not none %}
+<form method="post" class="back"><button class="link" name="reset" value="yes">{{ t("stops_reset") }}</button></form>
+{% endif %}
+{% else %}
+<p>{{ t("stops_none") }}</p>
+{% endif %}
+{% if options is not none and not far %}<p><a class="back" href="/setup/stops?far=1">{{ t("stops_farther") }}</a></p>{% endif %}
+<a class="back" href="/setup">{{ t("back") }}</a>
+{% endblock %}

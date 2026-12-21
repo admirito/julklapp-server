@@ -1,0 +1,3 @@
+# On the host: the keys, the database with the messages, and the settings.
+data/
+.env

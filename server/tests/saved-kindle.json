@@ -1,0 +1,59 @@
+{
+ "id": "d-0123456789ab",
+ "token_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+ "mode": "online",
+ "created": 1797341400,
+ "support_until": 1830686400,
+ "setup_code": "K7QP3MXD",
+ "old_setup_code": "ABCD2345",
+ "message_link": "abcdefghijklmnopqrstuv",
+ "lang": "en",
+ "main": "weather",
+ "place": {
+  "name": "Home",
+  "address": {
+   "label": "Rathausplatz 2, 79098 Freiburg",
+   "city": "Freiburg",
+   "lat": 47.9959,
+   "lon": 7.852,
+   "tz": "Europe/Berlin"
+  },
+  "reach_m": 700,
+  "chosen_stops": [
+   {
+    "name": "Bertoldsbrunnen",
+    "lat": 47.9947,
+    "lon": 7.8527,
+    "hidden_lines": [
+     "24"
+    ],
+    "ticked_lines": [
+     "4"
+    ]
+   }
+  ]
+ },
+ "battery_interval_s": 3600,
+ "started": "2026-12-15",
+ "rev": 4,
+ "shown_rev": 3,
+ "last_poll": 1797342000,
+ "next_due": 1797342060,
+ "wakes_at": 1797345600,
+ "device_lang": "de",
+ "report": {
+  "power": {
+   "source": "battery",
+   "battery": 80
+  },
+  "app": 3,
+  "pack": 2,
+  "refused_app": null,
+  "koreader": "v2026.07.1",
+  "clock_skew_s": 1,
+  "showing": "page",
+  "page": "online",
+  "fails": 0,
+  "bad_sigs": 0
+ }
+}

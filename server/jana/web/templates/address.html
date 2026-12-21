@@ -1,0 +1,24 @@
+{% extends "owner.html" %}
+{% block content %}
+<h1>{{ t("address_title") }}</h1>
+{% if first_time and not query %}<p>{{ t("jana_hello") }}</p>{% endif %}
+{% if remark %}<p class="{{ "note" if found else "error" }}" role="alert">{{ t(remark) }}</p>{% endif %}
+{% if found %}
+{% if not remark %}<p>{{ t("address_pick") }}</p>{% endif %}
+<form method="post" action="/setup/place" class="stack">
+{% for address in found %}
+<button class="choice" name="address" value="{{ address.model_dump_json() }}" data-busy="{{ t("address_busy") }}">{{ address.label }}</button>
+{% endfor %}
+</form>
+<p class="small back">{{ t("data_from", source="Transitous, ©swisstopo") }}</p>
+<h2>{{ t("address_not_there") }}</h2>
+{% endif %}
+<form method="post" action="/setup/place" class="stack">
+<label for="q">{{ t("address_label") }}</label>
+<input type="text" id="q" name="q" value="{{ query }}" maxlength="120" autocomplete="street-address" enterkeyhint="search" placeholder="{{ t("address_example") }}" required>
+<button{% if found %} class="plain"{% endif %} data-busy="{{ t("searching") }}">{{ t("search") }}</button>
+</form>
+<p class="hint">{{ t("address_privacy") }}</p>
+{% if first_time %}<a class="back" href="/help?lang={{ lang }}">{{ t("help") }}</a>
+{% else %}<a class="back" href="/setup">{{ t("back") }}</a>{% endif %}
+{% endblock %}

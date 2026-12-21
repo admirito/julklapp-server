@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block html %} class="wide"{% endblock %}
+{% block title %}Jana: admin{% endblock %}
+{% block language %}{% endblock %}
+{% block content %}
+<h1>Kindles</h1>
+{% for card in cards %}
+{% set device = card.device %}
+{% set report = device.report %}
+<section class="kindle">
+<h2>{{ (device.place.name or "Home") if device.place else "Not set up yet" }} <small class="small">{{ device.id }}</small></h2>
+<p class="status {{ card.status.state }}"><strong>{{ card.status.headline }}</strong><span>{{ card.status.detail }}</span></p>
+{% for warning in card.warnings %}<p class="warning">{{ warning }}</p>{% endfor %}
+<dl class="facts">
+<dt>Mode</dt><dd>{{ {"setup": "waiting for its first setup", "online": "online", "offline": "paused by you", "ended": "ended"}[card.mode] }}</dd>
+<dt>Last poll</dt><dd>{{ card.last_poll }}{% if report.showing %}; it shows "{{ report.showing }}" in phase "{{ report.page }}"{% endif %}</dd>
+<dt>Power</dt><dd>{{ "charger" if report.power.source == "mains" else "battery" }}{% if report.power.battery is not none %}, {{ report.power.battery }} %{% endif %}</dd>
+<dt>Versions</dt><dd>app {{ report.app }}, cards {{ report.pack }}, KOReader {{ report.koreader }}</dd>
+{% if device.place %}
+<dt>Shows</dt><dd>"{{ device.main }}" first, in {{ {"de": "German", "en": "English"}[device.language] }}</dd>
+<dt>On battery</dt><dd>{% if report.battery_interval_s %}wakes every {{ report.battery_interval_s // 60 }} minutes{% elif report.battery_interval_s == 0 %}wakes only with the power button{% else %}unknown{% endif %}</dd>
+<dt>Stops</dt><dd>{% if device.place.chosen_stops is none %}picked by the board{% else %}{{ device.place.chosen_stops|map(attribute="name")|join(", ") or "none" }}{% endif %}</dd>
+{% endif %}
+<dt>Online until</dt><dd>{{ card.end }}</dd>
+<dt>Setup code</dt><dd>{{ device.setup_code }}</dd>
+<dt>Message link</dt><dd>{{ public_url }}/m/{{ device.message_link }}</dd>
+</dl>
+{% if card.pictures %}
+<div class="pictures">
+{% for sha256 in card.pictures %}<a href="/admin/picture/{{ device.id }}/{{ sha256 }}"><img src="/admin/picture/{{ device.id }}/{{ sha256 }}" alt="A recent page" loading="lazy"></a>{% endfor %}
+</div>
+{% endif %}
+<div class="actions">
+<form method="post" action="/admin/{{ device.id }}/settings"><button>Open its settings</button></form>
+<a class="small" href="/m/{{ device.message_link }}">Write a message</a>
+<form method="post" action="/admin/{{ device.id }}/mode">
+{% if card.mode == "online" %}<button class="plain" name="mode" value="offline">Pause</button>
+{% elif card.mode in ("offline", "ended") %}<button class="plain" name="mode" value="online">Resume</button>{% endif %}
+</form>
+</div>
+{% if card.mode in ("offline", "ended") %}
+<p class="small">After "Resume" the Kindle comes back at its next check: within 15 minutes after a pause, within a day after the end, or when somebody wakes it. The online part then runs until {{ card.end_if_resumed }}.</p>
+{% endif %}
+<details><summary>End date, end support, start over</summary>
+<form method="post" action="/admin/{{ device.id }}/end" class="actions">
+<span>Last day online</span><input type="date" name="day" value="{{ card.end }}" required><button class="plain">Set</button>
+</form>
+<form method="post" action="/admin/{{ device.id }}/mode" class="actions">
+{% if card.mode != "ended" %}<button class="danger" name="mode" value="ended" data-confirm="End support now?">End support now</button><span class="small">The Kindle says goodbye once, then shows its offline cards.</span>{% endif %}
+</form>
+<form method="post" action="/admin/{{ device.id }}/start-over" class="actions">
+<button class="danger" data-confirm="Forget the address, the settings and all messages?">Start over</button><span class="small">For wrapping, or for a new owner. Forgets the address, the settings and all messages, and logs out every phone; the daily copies on the server fade within a week. The Kindle greets like on the first day at its next contact. Pictures and books that were sent to it stay, so ask the old owner to remove them first. The year starts with the new setup; you can set another last day after it.</span>
+</form>
+<form method="post" action="/admin/{{ device.id }}/new-links" class="actions">
+<button class="plain" data-confirm="New links?">New links</button><span class="small">After a leak: a new message link and setup code, and all phones must scan again.</span>
+</form>
+<form method="post" action="/admin/{{ device.id }}/delete-recent" class="actions">
+<button class="plain" data-confirm="Delete every message of the last 24 hours?">Delete today's messages</button><span class="small">Everything that arrived in the last 24 hours, also from the Kindle.</span>
+</form>
+<form method="post" action="/admin/{{ device.id }}/forget" class="actions">
+<button class="danger" data-confirm="Forget this Kindle?">Forget this Kindle</button><span class="small">Deletes it with its messages; the daily copies fade within a week. It can only come back through the installer.</span>
+</form>
+</details>
+</section>
+{% else %}
+<p>No Kindle yet. The installer registers it.</p>
+{% endfor %}
+
+<h2>Messages</h2>
+{% if messages %}
+<div class="table"><table>
+<tr><th>Shows from</th><th>From</th><th>Message</th><th>Arrived</th><th></th></tr>
+{% for message in messages %}
+<tr><td>{{ message.day }}</td><td>{{ message.name }}</td><td>{{ message.text }}</td>
+<td>{{ ago(message.delivered) if message.delivered else "not yet" }}</td>
+<td><form method="post" action="/admin/message/{{ message.id }}/delete"><button class="plain" data-confirm="Delete this message, also from the Kindle?">Delete</button></form></td></tr>
+{% endfor %}
+</table></div>
+{% else %}<p>None yet.</p>{% endif %}
+
+<h2>Server</h2>
+<div class="table"><table>
+<tr><th>Source</th><th>Last answer</th><th>Last error</th></tr>
+{% for name, (ok, failed, error) in sources.items() %}
+<tr><td>{{ name }}</td><td>{{ ok }}</td><td>{% if error %}{{ failed }}: {{ error }}{% else %}none{% endif %}</td></tr>
+{% endfor %}
+</table></div>
+<p></p>
+<div class="table"><table>
+<tr><th>Published update</th><th>Version</th><th>Size</th></tr>
+{% for release in releases %}
+<tr><td>{{ release.kind }}</td><td>{{ release.version }}</td><td>{{ (release.bytes / 1000)|round|int }} KB</td></tr>
+{% else %}<tr><td colspan="3">none</td></tr>
+{% endfor %}
+</table></div>
+{% endblock %}

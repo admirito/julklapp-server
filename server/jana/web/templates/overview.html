@@ -1,0 +1,29 @@
+{% extends "owner.html" %}
+{% block content %}
+<h1>{{ t("overview_title") }}</h1>
+{% if mode == "ended" %}
+<p class="status done"><strong>{{ t("ended_title") }}</strong><span>{{ t("ended") }}</span></p>
+{% else %}
+{% if mode == "offline" %}<p class="error">{{ t("paused") }}</p>{% endif %}
+{% if board.remark == "stops_none_near" %}
+<div class="note" role="alert"><p><b>{{ t("stops_none_near") }}</b></p><p>{{ t("stops_none_why") }}</p><p><a href="/setup/place">{{ t("stops_none_change") }}</a></p></div>
+{% endif %}
+<p class="status {{ kindle.state }}" id="status" role="status"><strong>{{ kindle.headline }}</strong><span>{{ kindle.detail }}</span></p>
+
+{% if board.remark and board.remark != "stops_none_near" %}<p class="note">{{ t(board.remark) }}</p>{% endif %}
+
+<h2>{{ t("settings") }}</h2>
+<ul class="rows">
+<li><a href="/setup/place"><b>{{ t("set_address") }}</b><span>{{ place.address.label }}</span></a></li>
+<li><a href="/setup/stops"><b>{{ t("set_stops") }}</b><span>{{ board.stops or t("no_stops") }}</span></a></li>
+<li><a href="/setup/name"><b>{{ t("set_name") }}</b><span>{{ place.name or t("home") }}</span></a></li>
+</ul>
+<p class="hint">{{ t("settings_hint") }}</p>
+
+<h2>{{ t("messages_title") }}</h2>
+<p>{{ t("link_teaser") }}</p>
+<a class="button plain" href="/setup/messages">{{ t("link_open") }}</a>
+<p class="small back">{{ t("until", date=until) }}</p>
+{% endif %}
+<p><a href="/help?lang={{ lang }}">{{ t("help") }}</a></p>
+{% endblock %}

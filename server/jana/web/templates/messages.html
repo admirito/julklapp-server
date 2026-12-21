@@ -1,0 +1,10 @@
+{% extends "owner.html" %}
+{% block content %}
+<h1>{{ t("messages_title") }}</h1>
+<p>{{ t("link_body") }}</p>
+<p class="address" id="link">{{ link }}</p>
+<button id="share" hidden data-link="{{ link }}" data-text="{{ t("link_share_text") }}" data-copied="{{ t("copied") }}">{{ t("link_share") }}</button>
+<details><summary>{{ t("link_qr") }}</summary><img class="qr" src="/setup/messages.png" alt="{{ link }}"></details>
+<p class="hint">{{ t("link_warning") }}</p>
+<a class="back" href="/setup">{{ t("back") }}</a>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "owner.html" %}
+{% block content %}
+<h1>{{ t("name_title") }}</h1>
+<form method="post" class="stack">
+<label for="name">{{ t("name_label") }}</label>
+<input type="text" id="name" name="name" value="{{ name }}" maxlength="{{ max_name }}" autocomplete="off" required>
+<button>{{ t("save") }}</button>
+</form>
+<a class="back" href="/setup">{{ t("back") }}</a>
+{% endblock %}
