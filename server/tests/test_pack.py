@@ -8,6 +8,7 @@ import pathlib
 import typing
 
 import PIL.Image
+import PIL.ImageChops
 import pytest
 
 from jana import pack, puzzles, releases
@@ -80,7 +81,19 @@ def test_the_pack_is_complete(content: pathlib.Path, tmp_path: pathlib.Path) -> 
     assert index["version"] == 7
     assert [dashboard["id"] for dashboard in index["dashboards"]] == ["mix", *EVERY_TYPE]
     assert (tmp_path / "icon.png").exists()
-    assert (tmp_path / "sleep.png").exists()
+
+
+def test_only_the_zweitschrift_has_a_stamp_on_its_gift_card(
+    content: pathlib.Path, tmp_path: pathlib.Path
+) -> None:
+    pack.build(tmp_path)
+    with (
+        PIL.Image.open(tmp_path / "sleep-original.png") as original,
+        PIL.Image.open(tmp_path / "sleep-zweitschrift.png") as stamped,
+    ):
+        box = PIL.ImageChops.difference(original, stamped).getbbox()
+    assert box
+    assert box[1] > 300 and box[3] < 720  # below the title and above the words
 
 
 def test_the_index_says_what_belongs_together(

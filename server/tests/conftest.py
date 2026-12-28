@@ -4,13 +4,14 @@ import collections.abc
 import datetime
 import pathlib
 import subprocess
+import time
 
 import pytest
 
 from jana import __main__ as command_line, config, live, minute, models, pictures, sources, store
-from jana.sources import fetch
+from jana.sources import fetch, opentransportdata
 from jana.web import http, owner
-from tests import fakes, kindle
+from tests import fakes, kindle, ojp
 
 PASSWORD = "secret"
 
@@ -61,12 +62,33 @@ def server(
 
 @pytest.fixture(autouse=True)
 def world(clock: fakes.Clock, monkeypatch: pytest.MonkeyPatch) -> fakes.World:
-    """All sources. No address is in Switzerland."""
+    """All sources. No address is in Switzerland, and there is no key for the Swiss timetable."""
     world = fakes.World(clock)
     monkeypatch.setattr(sources, "transit", world)
     monkeypatch.setattr(sources, "weather", world)
     monkeypatch.setattr(sources, "swiss_addresses", fakes.Switzerland())
     return world
+
+
+@pytest.fixture
+def swiss(
+    keys: pathlib.Path, clock: fakes.Clock, monkeypatch: pytest.MonkeyPatch
+) -> collections.abc.Iterator[ojp.Service]:
+    """The Swiss timetable service, with a key for it."""
+    service = ojp.Service(clock)
+    monkeypatch.setattr(time, "time", clock.time)
+    monkeypatch.setattr(fetch, "post", service.post)
+    cache = opentransportdata._cache
+    # The table of the sources was emptied for this test, so the cache gets a new row in it.
+    monkeypatch.setattr(cache, "state", fetch.states.setdefault(cache.name, fetch.SourceState()))
+    for name in ("_values", "_failed_at"):
+        monkeypatch.setattr(cache, name, {})
+    for name in ("_stops", "_most", "_ends"):
+        monkeypatch.setattr(opentransportdata, name, {})
+    file = keys / "swiss-key"
+    file.write_text(ojp.KEY + "\n")
+    yield service
+    file.unlink(missing_ok=True)
 
 
 @pytest.fixture

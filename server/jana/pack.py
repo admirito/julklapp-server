@@ -325,7 +325,8 @@ def entries(
 
 
 def build(out: pathlib.Path) -> str:
-    """Write `cards/`, `icon.png` and `sleep.png` into `out`; returns a line about the result."""
+    """Write `cards/`, `icon.png` and the gift card of each gift Kindle into `out`; returns a line
+    about the result."""
     contents = Contents.model_validate_json((CONTENT / "pack.json").read_bytes())
     content = read(contents)
     target = out / "cards"
@@ -354,7 +355,9 @@ def build(out: pathlib.Path) -> str:
     start = json.dumps(index, ensure_ascii=False, indent=1).removesuffix("\n}")
     (target / "index.json").write_text(start + ',\n "cards": [\n' + ",\n".join(lines) + "\n]}\n")
     (out / "icon.png").write_bytes(canvas.small_png(jana_cards.library_icon()))
-    (out / "sleep.png").write_bytes(canvas.png(jana_cards.gift_card()))
+    gift = jana_cards.gift_card()
+    (out / "sleep-original.png").write_bytes(canvas.png(gift))
+    (out / "sleep-zweitschrift.png").write_bytes(canvas.png(jana_cards.stamped(gift)))
     pictures = list(target.glob("*.png"))
     size = sum(file.stat().st_size for file in pictures)
     return f"card pack {contents.version}: {len(pictures)} pictures, {size // 10**6} MB, in {out}"

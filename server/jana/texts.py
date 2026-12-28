@@ -214,13 +214,14 @@ TEXTS: dict[str, tuple[str, str]] = {
     "address_busy": ("Ich suche Haltestellen ...", "Looking for stops ..."),
     "address_privacy": (
         "Wer den Server betreibt, kann deine Adresse sehen, und der "
-        "Fahrplandienst Transitous bekommt sie für die Abfahrten. Wenn sie in der Schweiz liegen "
-        "kann, sucht auch das Schweizer Bundesamt swisstopo danach. Wenn du das nicht möchtest, "
-        "nimm eine Haltestelle oder Straße in der Nähe.",
+        "Fahrplandienst Transitous bekommt sie für die Abfahrten, in der Schweiz auch der "
+        "Schweizer Fahrplandienst opentransportdata.swiss. Wenn sie in der Schweiz liegen kann, "
+        "sucht auch das Schweizer Bundesamt swisstopo danach. Wenn du das nicht möchtest, nimm "
+        "eine Haltestelle oder Straße in der Nähe.",
         "Whoever runs the server can see your address, and the timetable service "
-        "Transitous gets it for the departures. If it can be in Switzerland, the Swiss federal "
-        "office swisstopo looks for it too. If you would rather not, take a stop or a street "
-        "nearby.",
+        "Transitous gets it for the departures, in Switzerland also the Swiss timetable service "
+        "opentransportdata.swiss. If it can be in Switzerland, the Swiss federal office swisstopo "
+        "looks for it too. If you would rather not, take a stop or a street nearby.",
     ),
     "address_near": (
         "Genau diese Adresse habe ich nicht gefunden. Nimm, was am nächsten liegt, zum Beispiel "
@@ -467,6 +468,11 @@ TEXTS: dict[str, tuple[str, str]] = {
         "The fault is mine, not yours. Please try again in a minute.",
     ),
 }
+
+#: The stamp on the gift card of the Zweitschrift, the second gift Kindle, from top to bottom: what
+#: it is in German and English, what stands on a certified copy in Iran ("copy equal to the
+#: original"), and who certifies it.
+STAMP = ("ZWEITSCHRIFT", "Duplicate original", "کپی برابر اصل", "Beglaubigt: Jana")
 
 
 def t(key: str, lang: models.Lang, **values: object) -> str:

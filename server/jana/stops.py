@@ -12,7 +12,7 @@ import re
 
 import pydantic
 
-from jana import models, sources
+from jana import departures, models
 from jana.sources import fetch
 
 #: Where nothing leaves within the place's own reach, look farther: a walk of 20 minutes, then the
@@ -67,12 +67,12 @@ def _distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> int:
 def around(place: models.Place, reach_m: int = 0) -> fetch.Fetched[list[Stop]]:
     """The stops around a place, nearest first. Raises `fetch.Unavailable`."""
     reach_m = max(reach_m, place.reach_m)
-    found = sources.transit.departures(place.address, reach_m)
+    found = departures.around(place, reach_m)
     for wider_m in WIDER_M:
         # A stop that the owner ticked has its next bus here, however late.
         enough = place.chosen_stops is not None or _leaves_today(found.value, found.at)
         if wider_m > reach_m and not (found.value and enough):
-            wider = sources.transit.departures(place.address, wider_m)
+            wider = departures.around(place, wider_m)
             if not found.value or _leaves_today(wider.value, wider.at):
                 found = wider
     groups: dict[str, list[models.Departure]] = collections.defaultdict(list)
@@ -80,14 +80,14 @@ def around(place: models.Place, reach_m: int = 0) -> fetch.Fetched[list[Stop]]:
         groups[departure.stop].append(departure)
 
     stops = []
-    for name, departures in groups.items():
+    for name, leaving in groups.items():
         distance_m, lat, lon = min(
             (_distance_m(place.address.lat, place.address.lon, one.lat, one.lon), one.lat, one.lon)
-            for one in departures
+            for one in leaving
         )
-        stop = Stop(name=name, lat=lat, lon=lon, distance_m=distance_m, departures=departures)
+        stop = Stop(name=name, lat=lat, lon=lon, distance_m=distance_m, departures=leaving)
         stops.append(stop)
-    return fetch.Fetched(sorted(stops, key=lambda stop: stop.distance_m), found.at)
+    return fetch.Fetched(sorted(stops, key=lambda stop: stop.distance_m), found.at, found.source)
 
 
 def _leaves_today(departures: list[models.Departure], now: float) -> bool:
@@ -98,12 +98,12 @@ def _leaves_today(departures: list[models.Departure], now: float) -> bool:
 
 def on_board(place: models.Place) -> fetch.Fetched[list[Stop]]:
     """The stops the board shows, nearest first. Raises `fetch.Unavailable`."""
-    stops, at = around(place)
+    stops, at, source = around(place)
     if place.chosen_stops is None:
         today = [stop for stop in stops if _leaves_today(stop.departures, at)]
-        return fetch.Fetched(_automatic(today or stops), at)
+        return fetch.Fetched(_automatic(today or stops), at, source)
     shown = [_find(chosen, place, stops) for chosen in place.chosen_stops]
-    return fetch.Fetched(sorted(shown, key=lambda stop: stop.distance_m), at)
+    return fetch.Fetched(sorted(shown, key=lambda stop: stop.distance_m), at, source)
 
 
 def _automatic(stops: list[Stop]) -> list[Stop]:
@@ -161,7 +161,9 @@ def options(place: models.Place, far: bool) -> list[Option]:
     """The stops to tick: those on the board and the others around, nearest first. `far` adds
     stations, and other stops where there are few, within a longer walk."""
     shown = on_board(place).value
-    others = around(place, FAR_M if far else 0).value
+    # Where stops are ticked, a source may leave out the others.
+    everywhere = place.model_copy(update={"chosen_stops": None})
+    others = around(everywhere, FAR_M if far else 0).value
     names = {stop.name for stop in shown}
     near = [stop for stop in others if stop.distance_m <= place.reach_m] or others
     beyond = [stop for stop in others if stop not in near[:NEAR_STOPS]]
@@ -182,10 +184,14 @@ def choose(
     ticked: set[tuple[str, str]],
 ) -> None:
     """Keep what the owner ticked. `listed` and `ticked` are lines as (stop, line). What was not on
-    the page, because it does not run right now, stays as it was."""
+    the page, because it does not run right now, stays as it was. Raises `fetch.Unavailable`, also
+    when a ticked stop is gone, as after a change of the source: the page has to be seen anew."""
     before = {one.name: one for one in place.chosen_stops or []}
     chosen, reach_m = [], models.REACH_M
-    for stop in (option.stop for option in options(place, far)):
+    offered = [option.stop for option in options(place, far)]
+    if not ticked_stops <= {stop.name for stop in offered}:
+        raise fetch.Unavailable("a ticked stop is no longer there")
+    for stop in offered:
         seen = {line for name, line in listed if name == stop.name}
         wanted = {line for name, line in ticked if name == stop.name}
         if stop.name not in ticked_stops or (seen and not wanted):

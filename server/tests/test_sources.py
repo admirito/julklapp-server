@@ -9,7 +9,7 @@ import typing
 import pytest
 
 from jana import config, models, regions, sources, stops
-from jana.sources import fetch, open_meteo, swisstopo, transitous
+from jana.sources import fetch, open_meteo, swisstopo, timetable, transitous
 from tests import fakes
 
 type Json = dict[str, typing.Any]
@@ -133,14 +133,17 @@ def test_a_live_time_much_too_early_is_not_believed(monkeypatch: pytest.MonkeyPa
 
 
 def test_swiss_and_berlin_names() -> None:
-    assert transitous._clean("Zürich, Paradeplatz", "Zürich") == "Paradeplatz"
-    assert transitous._clean("Zürich", "Zürich") == "Zürich Bahnhof"
-    assert transitous._clean("S+U Alexanderplatz Bhf (Berlin)", "Berlin") == "Alexanderplatz"
-    assert transitous._clean("U Alexanderplatz (Berlin) [Tram]", "Berlin") == "Alexanderplatz"
-    assert transitous._destination("Dübendorf, Stettbach", "Zürich") == "Dübendorf, Stettbach"
-    assert transitous._destination("Zürich, Bahnhof", "Zürich") == "Bahnhof"
-    assert transitous._destination("Wilmersdorf,Bahnhof", "Berlin") == "Wilmersdorf"
-    assert transitous._destination("Frankfurt (Oder), Bahnhof", "Berlin") == "Frankfurt (Oder)"
+    assert timetable.clean("Zürich, Paradeplatz", "Zürich") == "Paradeplatz"
+    assert timetable.clean("Zürich", "Zürich") == "Zürich Bahnhof"
+    assert timetable.clean("S+U Alexanderplatz Bhf (Berlin)", "Berlin") == "Alexanderplatz"
+    assert timetable.clean("U Alexanderplatz (Berlin) [Tram]", "Berlin") == "Alexanderplatz"
+    assert timetable.destination("Dübendorf, Stettbach", "Zürich") == "Dübendorf, Stettbach"
+    assert timetable.destination("Zürich, Bahnhof", "Zürich") == "Bahnhof"
+    assert timetable.destination("Wilmersdorf,Bahnhof", "Berlin") == "Wilmersdorf"
+    assert timetable.destination("Frankfurt (Oder), Bahnhof", "Berlin") == "Frankfurt (Oder)"
+    assert timetable.destination("Sarnen, Bhf.", "Luzern") == "Sarnen"
+    assert timetable.destination("Oensingen, Bhf. Süd", "Olten") == "Oensingen, Bahnhof Süd"
+    assert timetable.destination("Neuchâtel | Avenches", "Bern") == "Neuchâtel/Avenches"
 
 
 def test_towns_come_from_the_weather_service_too(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -265,12 +268,12 @@ def test_a_failing_source_keeps_its_last_answer(monkeypatch: pytest.MonkeyPatch)
         calls.append(now)
         raise OSError("down")
 
-    assert cache.get("key", lambda: "good") == ("good", 1000)
+    assert cache.get("key", lambda: "good") == ("good", 1000, "test")
     now += 99
     assert cache.get("key", down).value == "good"
     assert calls == []
     now += 10
-    assert cache.get("key", down) == ("good", 1000)
+    assert cache.get("key", down) == ("good", 1000, "test")
     now += 10
     assert cache.get("key", down).value == "good"
     assert len(calls) == 1  # it gets some rest after a failure

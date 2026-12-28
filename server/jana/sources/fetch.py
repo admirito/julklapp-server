@@ -25,15 +25,19 @@ SEARCH_S = 5
 #: After a failure it gets this much rest, so a board that is renewed every minute asks again with
 #: the next one.
 RETRY_S = 45
-#: When there is an older answer that is still good, nobody waits longer than this for a new one.
+#: When there is an older answer that is still good, or another source, nobody waits longer than
+#: this for a new one.
 PATIENCE_S = 3
+#: Without them, it is as long as the source may take.
+LONG_WAIT_S = 2 * DEADLINE_S
 
 
 class Fetched[T](typing.NamedTuple):
-    """A value and when the source gave it."""
+    """A value, and when which source gave it."""
 
     value: T
     at: float
+    source: str
 
 
 class SourceState(pydantic.BaseModel):
@@ -80,10 +84,15 @@ class Cache[T]:
         return known.value if known else None
 
     def get(
-        self, key: str, fetch: collections.abc.Callable[[], T], fresh_s: float | None = None
+        self,
+        key: str,
+        fetch: collections.abc.Callable[[], T],
+        fresh_s: float | None = None,
+        wait_s: float = LONG_WAIT_S,
     ) -> Fetched[T]:
         """The value for `key`, from the source if the cached one is no longer fresh. A source that
-        is slow goes on in the background, and its answer is there for the next one who asks."""
+        is slow goes on in the background, and its answer is there for the next one who asks.
+        `wait_s` is for whoever has no older answer."""
         fresh_s = self.fresh_s if fresh_s is None else fresh_s
         with self._lock:
             now = time.time()
@@ -97,9 +106,8 @@ class Cache[T]:
                 thread.start()
         if asked:
             good = last is not None and now - last.at < self.keep_s
-            asked.thread.join(
-                max(0, asked.started + PATIENCE_S - time.monotonic()) if good else 2 * DEADLINE_S
-            )
+            until = asked.started + (PATIENCE_S if good else wait_s)
+            asked.thread.join(max(0, until - time.monotonic()))
         known = self._values.get(key)
         if known and time.time() - known.at < self.keep_s:
             return known
@@ -109,7 +117,7 @@ class Cache[T]:
         """Ask the source."""
         try:
             value = fetch()
-            self._values[key] = Fetched(value, time.time())
+            self._values[key] = Fetched(value, time.time(), self.name)
             self.state.last_ok = time.time()
         except Exception as error:
             log.warning("%s: %r", self.name, error)
@@ -124,22 +132,30 @@ class Cache[T]:
 def get_json(
     url: str, params: collections.abc.Mapping[str, object], within_s: float = DEADLINE_S
 ) -> object:
-    """GET `url` and parse the JSON answer. It asks for gzip: a timetable answer is up to fifteen
-    times as large without."""
-    request = urllib.request.Request(
-        f"{url}?{urllib.parse.urlencode(params)}",
-        headers={"User-Agent": config.settings.user_agent, "Accept-Encoding": "gzip"},
-    )
+    """GET `url` and parse the JSON answer."""
+    return json.loads(_read(f"{url}?{urllib.parse.urlencode(params)}", None, {}, within_s))
+
+
+def post(url: str, body: str, headers: dict[str, str]) -> bytes:
+    """POST `body` to `url`; returns the answer."""
+    return _read(url, body.encode(), headers, DEADLINE_S)
+
+
+def _read(url: str, body: bytes | None, headers: dict[str, str], within_s: float) -> bytes:
+    """Send a request and read the whole answer. It asks for gzip: a timetable answer is up to
+    fifteen times as large without."""
+    ours = {"User-Agent": config.settings.user_agent, "Accept-Encoding": "gzip"}
+    request = urllib.request.Request(url, body, headers | ours)
     deadline = time.monotonic() + within_s
-    body = b""
+    answer = bytearray()
     with urllib.request.urlopen(request, timeout=min(SILENCE_S, within_s)) as response:
         while piece := response.read1():
-            body += piece
+            answer += piece
             if time.monotonic() > deadline:
                 raise TimeoutError("the answer takes too long")
         if response.headers.get("Content-Encoding") == "gzip":
-            body = gzip.decompress(body)
-    return json.loads(body)
+            return gzip.decompress(answer)
+    return bytes(answer)
 
 
 def read_each[E, T](name: str, entries: list[E], read: collections.abc.Callable[[E], T]) -> list[T]:

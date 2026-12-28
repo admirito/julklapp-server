@@ -35,6 +35,7 @@ def authenticate(request: http.Request) -> None:
 
 #: After this long without a poll somebody should have a look.
 SILENT_S = 2 * 86400
+MAX_LABEL = 30
 
 
 class Card(pydantic.BaseModel):
@@ -126,6 +127,8 @@ def overview(request: http.Request) -> http.Response:
         "admin.html",
         "en",
         cards=cards,
+        names={card.device.id: card.device.label or card.device.id for card in cards},
+        max_label=MAX_LABEL,
         messages=store.messages(),
         ago=lambda when: _ago(when, now),
         sources=sources,
@@ -150,6 +153,15 @@ def _device(request: http.Request, device_id: str) -> models.Device:
     if device is None:
         raise protocol.Refused(404, "no such Kindle")
     return device
+
+
+@http.route("POST", "/admin/(d-[0-9a-f]{12})/label")
+def change_label(request: http.Request, device_id: str) -> http.Response:
+    """Name a Kindle on this page. Its owner never sees it."""
+    _device(request, device_id)
+    with store.editing(device_id) as device:
+        device.label = http.clean(request.field("label"), MAX_LABEL)
+    return http.redirect("/admin")
 
 
 @http.route("POST", "/admin/(d-[0-9a-f]{12})/mode")
@@ -252,7 +264,7 @@ def health(request: http.Request) -> http.Response:
     down = [
         name
         for name, state in fetch.states.items()
-        if state.last_error_at and now - (state.last_ok or 0) > 3600
+        if (state.last_error_at or 0) > (state.last_ok or 0) and now - (state.last_ok or 0) > 3600
     ]
     answer = {
         "ok": not broken,

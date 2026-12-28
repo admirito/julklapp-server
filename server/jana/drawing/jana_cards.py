@@ -7,7 +7,7 @@ import PIL.Image
 import PIL.ImageDraw
 
 from jana import texts
-from jana.drawing import canvas, icons
+from jana.drawing import canvas, icons, typeset
 from jana.models import LANGS, Lang
 
 MARGIN = 100
@@ -125,6 +125,30 @@ def gift_card() -> PIL.Image.Image:
             pen.line([(MARGIN, y + 22), (canvas.WIDTH - MARGIN, y + 22)], fill=0, width=3)
             y += 44
     return image
+
+
+def stamped(card: PIL.Image.Image) -> PIL.Image.Image:
+    """The gift card of the Zweitschrift: the same card with a stamp across the present."""
+    # Twice as large as on the card, so that it stays smooth when it is turned.
+    width, height = 940, 600
+    stamp = PIL.Image.new("LA", (width, height))
+    pen = PIL.ImageDraw.Draw(stamp)
+    paper, ink = (canvas.WHITE, 255), (canvas.BLACK, 255)
+    pen.rounded_rectangle((0, 0, width - 1, height - 1), radius=80, fill=paper)
+    pen.rounded_rectangle((6, 6, width - 7, height - 7), radius=72, outline=ink, width=14)
+    pen.rounded_rectangle((36, 36, width - 36, height - 36), radius=52, outline=ink, width=4)
+    pen.line((120, 436, width - 120, 436), fill=ink, width=4)
+    looks = ((canvas.SANS_BOLD, 100, 156), (canvas.SERIF_ITALIC, 76, 248),
+             (typeset.NASKH, 116, 380), (canvas.SERIF, 68, 520))  # fmt: skip
+    for text, (font, size, baseline) in zip(texts.STAMP, looks, strict=True):
+        face = canvas.font(font, size)
+        pen.text((width / 2, baseline), text, font=face, fill=ink, anchor="ms")
+
+    stamp = stamp.rotate(9, expand=True, resample=PIL.Image.Resampling.BICUBIC)
+    stamp = stamp.resize((stamp.width // 2, stamp.height // 2), PIL.Image.Resampling.LANCZOS)
+    result = card.copy()
+    result.paste(stamp, (canvas.WIDTH - stamp.width - 28, 330), stamp)
+    return result
 
 
 def starter(code: str, public_url: str, christmas: bool, lang: Lang) -> PIL.Image.Image:

@@ -350,6 +350,7 @@ def test_a_kindle_saved_by_the_first_release_can_still_be_read() -> None:
     assert record.place
     assert record.place.chosen_stops
     assert (record.place.name, record.main, record.language) == ("Home", "weather", "de")
+    assert record.label == ""
     assert record.place.chosen_stops[0].hidden_lines == {"24"}
 
 

@@ -110,7 +110,7 @@ def _transit(
         weather = next(hour for hour in hours if now - hour.start < datetime.timedelta(hours=1))
     except fetch.Unavailable, StopIteration:
         log.info("the board goes without weather")
-    image = board_page.draw(page, _title(place, lang), weather, room, sources.transit.NAME, lang)
+    image = board_page.draw(page, _title(place, lang), weather, room, lang)
     age = (now - page.at).total_seconds()
     fresh = MINUTES_STALE_S if page.layout == "minutes" else 3 * 3600 - age
     return _keep(device.id, canvas.png(image), max(MIN_STALE_S, round(fresh)), room)
@@ -119,7 +119,7 @@ def _transit(
 def _weather(
     device: models.Device, place: models.Place, room: int, now: datetime.datetime, note: str
 ) -> Picture:
-    forecast, at = sources.weather.forecast(place.address)
+    forecast, at, source = sources.weather.forecast(place.address)
     image = weather_page.draw(
         forecast,
         datetime.datetime.fromtimestamp(at, now.tzinfo),
@@ -127,7 +127,7 @@ def _weather(
         _title(place, device.language),
         note,
         room,
-        sources.weather.NAME,
+        source,
         device.language,
     )
     fresh = 6 * 3600 - (now.timestamp() - at)

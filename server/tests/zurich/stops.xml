@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<OJP xmlns="http://www.vdv.de/ojp" xmlns:siri="http://www.siri.org.uk/siri" version="2.0">
+<OJPResponse>
+<siri:ServiceDelivery>
+<siri:ResponseTimestamp>2026-12-27T00:05:27.1128756+01:00</siri:ResponseTimestamp>
+<OJPLocationInformationDelivery>
+<siri:ResponseTimestamp>2026-12-27T00:05:27.1128066+01:00</siri:ResponseTimestamp>
+<siri:RequestMessageRef>0</siri:RequestMessageRef>
+<PlaceResult>
+<Place>
+<StopPlace>
+<StopPlaceRef>ch:1:sloid:91067</StopPlaceRef>
+<StopPlaceName>
+<Text xml:lang="de">Zürich, Bahnhofstrasse/HB</Text>
+</StopPlaceName>
+</StopPlace>
+<Name>
+<Text xml:lang="de">Bahnhofstrasse/HB</Text>
+</Name>
+<GeoPosition>
+<siri:Longitude>8.53946</siri:Longitude>
+<siri:Latitude>47.37622</siri:Latitude>
+</GeoPosition>
+<Mode>
+<PtMode>tram</PtMode>
+<siri:TramSubmode>cityTram</siri:TramSubmode>
+</Mode>
+<Mode>
+<PtMode>bus</PtMode>
+<siri:BusSubmode>localBus</siri:BusSubmode>
+</Mode>
+</Place>
+</PlaceResult>
+<PlaceResult>
+<Place>
+<StopPlace>
+<StopPlaceRef>ch:1:sloid:3000</StopPlaceRef>
+<StopPlaceName>
+<Text xml:lang="de">Zürich HB</Text>
+</StopPlaceName>
+</StopPlace>
+<Name>
+<Text xml:lang="de">Zürich HB</Text>
+</Name>
+<GeoPosition>
+<siri:Longitude>8.54021</siri:Longitude>
+<siri:Latitude>47.37818</siri:Latitude>
+</GeoPosition>
+<Mode>
+<PtMode>rail</PtMode>
+<siri:RailSubmode>local</siri:RailSubmode>
+</Mode>
+<Mode>
+<PtMode>rail</PtMode>
+<siri:RailSubmode>interregionalRail</siri:RailSubmode>
+</Mode>
+<Mode>
+<PtMode>rail</PtMode>
+<siri:RailSubmode>international</siri:RailSubmode>
+</Mode>
+<Mode>
+<PtMode>rail</PtMode>
+<siri:RailSubmode>highSpeedRail</siri:RailSubmode>
+</Mode>
+</Place>
+</PlaceResult>
+<PlaceResult>
+<Place>
+<StopPlace>
+<StopPlaceRef>ch:1:sloid:3446</StopPlaceRef>
+<StopPlaceName>
+<Text xml:lang="de">Zürich Landesmuseum (See)</Text>
+</StopPlaceName>
+</StopPlace>
+<Name>
+<Text xml:lang="de">Zürich Landesmuseum (See)</Text>
+</Name>
+<GeoPosition>
+<siri:Longitude>8.54158</siri:Longitude>
+<siri:Latitude>47.37905</siri:Latitude>
+</GeoPosition>
+<Mode>
+<PtMode>water</PtMode>
+</Mode>
+</Place>
+</PlaceResult>
+</OJPLocationInformationDelivery>
+</siri:ServiceDelivery>
+</OJPResponse>
+</OJP>

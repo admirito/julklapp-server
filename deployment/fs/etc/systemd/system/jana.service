@@ -19,9 +19,13 @@ EnvironmentFile=/etc/default/jana
 Environment=PYTHONUNBUFFERED=1
 Environment=JANA_VAR=/var/lib/jana
 
-# Only root can read the two secrets. systemd shows this service a copy of them, in the folder %d.
+# Only root can read the secrets. systemd shows this service a copy of them, in the folder %d.
 LoadCredential=server-key.pem:/etc/jana/server-key.pem
 LoadCredential=admin-password:/etc/jana/admin-password
+# The key for the Swiss timetable may be missing. Then the file is an empty line, and Transitous
+# serves everybody. Without the second line here the service would not start.
+LoadCredential=swiss-key:/etc/jana/swiss-key
+SetCredential=swiss-key:\n
 Environment=JANA_KEYS=%d
 
 DynamicUser=yes

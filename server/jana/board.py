@@ -71,6 +71,8 @@ class Board(pydantic.BaseModel):
     live: bool
     #: When the delays came from the source, if that is too long ago to say nothing about it.
     old_delays: datetime.datetime | None
+    #: The name of the source.
+    source: str
 
 
 def walk_minutes(distance_m: int) -> int:
@@ -220,7 +222,7 @@ def _rows(
 def build(place: models.Place, wanted: Layout, now: datetime.datetime, lang: models.Lang) -> Board:
     """The board for a place; without sections if there is no stop. For minutes, `now` is the minute
     in which it is seen. Raises `fetch.Unavailable`."""
-    shown, fetched_at = stops.on_board(place)
+    shown, fetched_at, source = stops.on_board(place)
     read = datetime.datetime.fromtimestamp(fetched_at, now.tzinfo)
     age_s = now.timestamp() - fetched_at
     fresh = age_s < FRESH_S
@@ -255,4 +257,5 @@ def build(place: models.Place, wanted: Layout, now: datetime.datetime, lang: mod
         at=now if layout == "minutes" else read,
         live=live,
         old_delays=read if layout == "minutes" and live and age_s > OLD_S else None,
+        source=source,
     )

@@ -1,0 +1,148 @@
+{
+ "stopTimes": [
+  {
+   "mode": "TRAM",
+   "realTime": true,
+   "headsign": "Zürich Tiefenbrunnen, Bahnhof",
+   "routeShortName": "11",
+   "displayName": "11",
+   "tripCancelled": false,
+   "source": "ch_opentransportdataswiss27.gtfs.zip/stop_times.txt:18553073:18553103",
+   "place": {
+    "name": "Zürich, Bahnhofstrasse/HB",
+    "lat": 47.375973,
+    "lon": 8.53934,
+    "departure": "2026-12-26T22:49:00Z",
+    "scheduledDeparture": "2026-12-26T22:49:00Z",
+    "pickupType": "NORMAL",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "TRAM",
+   "realTime": true,
+   "headsign": "Zürich, Auzelg",
+   "routeShortName": "11",
+   "displayName": "11",
+   "tripCancelled": false,
+   "source": "ch_opentransportdataswiss27.gtfs.zip/stop_times.txt:18616764:18616794",
+   "place": {
+    "name": "Zürich, Bahnhofstrasse/HB",
+    "lat": 47.376114,
+    "lon": 8.539502,
+    "departure": "2026-12-26T22:53:00Z",
+    "scheduledDeparture": "2026-12-26T22:51:00Z",
+    "pickupType": "NORMAL",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "TRAM",
+   "realTime": true,
+   "headsign": "Zürich, Frankental",
+   "routeShortName": "13",
+   "displayName": "13",
+   "tripCancelled": false,
+   "source": "ch_opentransportdataswiss27.gtfs.zip/stop_times.txt:18694786:18694815",
+   "place": {
+    "name": "Zürich, Bahnhofstrasse/HB",
+    "lat": 47.376114,
+    "lon": 8.539502,
+    "departure": "2026-12-26T22:53:00Z",
+    "scheduledDeparture": "2026-12-26T22:53:00Z",
+    "pickupType": "NORMAL",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "TRAM",
+   "realTime": true,
+   "headsign": "Zürich Tiefenbrunnen, Bahnhof",
+   "routeShortName": "11",
+   "displayName": "11",
+   "tripCancelled": false,
+   "source": "ch_opentransportdataswiss27.gtfs.zip/stop_times.txt:18553211:18553241",
+   "place": {
+    "name": "Zürich, Bahnhofstrasse/HB",
+    "lat": 47.375973,
+    "lon": 8.53934,
+    "departure": "2026-12-26T23:05:00Z",
+    "scheduledDeparture": "2026-12-26T23:04:00Z",
+    "pickupType": "NORMAL",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "SUBURBAN",
+   "realTime": true,
+   "headsign": "Wetzikon ZH",
+   "routeShortName": "S3",
+   "displayName": "S3",
+   "tripCancelled": false,
+   "source": "ch_opentransportdataswiss27.gtfs.zip/stop_times.txt:1205108:1205119",
+   "place": {
+    "name": "Zürich HB",
+    "lat": 47.37905,
+    "lon": 8.538899999999998,
+    "departure": "2026-12-26T23:08:00Z",
+    "scheduledDeparture": "2026-12-26T23:08:00Z",
+    "pickupType": "NORMAL",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "REGIONAL_RAIL",
+   "realTime": true,
+   "headsign": "Basel SBB",
+   "routeShortName": "IR37",
+   "displayName": "IR37",
+   "tripCancelled": false,
+   "source": "ch_opentransportdataswiss27.gtfs.zip/stop_times.txt:65330:65336",
+   "place": {
+    "name": "Zürich HB",
+    "lat": 47.379337,
+    "lon": 8.536869999999999,
+    "departure": "2026-12-26T23:08:00Z",
+    "scheduledDeparture": "2026-12-26T23:08:00Z",
+    "pickupType": "NORMAL",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "LONG_DISTANCE",
+   "realTime": true,
+   "headsign": "Bern",
+   "routeShortName": "IC8",
+   "displayName": "IC8",
+   "tripCancelled": false,
+   "source": "ch_opentransportdataswiss27.gtfs.zip/stop_times.txt:11449:11451",
+   "place": {
+    "name": "Zürich HB",
+    "lat": 47.37913,
+    "lon": 8.536672999999999,
+    "departure": "2026-12-26T23:08:00Z",
+    "scheduledDeparture": "2026-12-26T23:02:00Z",
+    "pickupType": "NORMAL",
+    "cancelled": false
+   }
+  },
+  {
+   "mode": "TRAM",
+   "realTime": false,
+   "headsign": "Zürich Tiefenbrunnen, Bahnhof",
+   "routeShortName": "11",
+   "displayName": "11",
+   "tripCancelled": true,
+   "source": "ch_opentransportdataswiss27.gtfs.zip/stop_times.txt:18556690:18556720",
+   "place": {
+    "name": "Zürich, Bahnhofstrasse/HB",
+    "lat": 47.375973,
+    "lon": 8.53934,
+    "departure": "2026-12-26T23:19:00Z",
+    "scheduledDeparture": "2026-12-26T23:19:00Z",
+    "pickupType": "NOT_ALLOWED",
+    "cancelled": true
+   }
+  }
+ ]
+}

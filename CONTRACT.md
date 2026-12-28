@@ -151,6 +151,7 @@ the same list, with ids such as `jana-welcome`.
 `/admin` shows each Kindle with its last poll, its current pictures and its warnings, all messages, the
 published updates, and the state of the data sources. The giver can pause, resume or end the online
 part, set its last day, start over for a new owner, make new links after a leak, and delete messages.
+A label, which only this page shows, tells several Kindles apart; each message names its Kindle by it.
 
 ### 2.5 Registration and updates
 
@@ -158,7 +159,7 @@ part, set its last day, start over for a new owner, make new links after a leak,
 a random token), installs it, and then tells the server about it: `POST /v1/register`, HTTP Basic
 `admin`, JSON `{"device": "d-3f9c2a7b1e4d", "token_sha256": "<64 hex>"}`. The hash is the sha256 of
 the 32-character token string. Safe to repeat: every install sends it again, and a known device keeps
-its settings. A later install keeps the identity that is already on the Kindle.
+its settings. A later install keeps the identity that is already on the Kindle, unless the file is damaged.
 
 **Releases.** There are two kinds, `app` and `cards`, each with its own version number, an integer that only
 grows. The master key signs one file of each: the archive of the app, and the index of the cards.
@@ -286,7 +287,7 @@ name the time of their data only when it is old.
 | `farewell` | mode `ended` | 2592000 | 86400 |
 
 The offline cards come from `server/content/`: one folder per dashboard, data only. `tools/build.sh` draws them
-into a folder `cards/` (pictures and `index.json`), next to `icon.png` and `sleep.png`. The installer copies that
+into a folder `cards/` (pictures and `index.json`), next to `icon.png` and the gift cards. The installer copies that
 folder to `R/cards/`; later versions come as in 2.5. `index.json`:
 
 ```json

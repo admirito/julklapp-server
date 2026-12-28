@@ -205,8 +205,10 @@ def new_device(device_id: str, token_sha256: str, now: int) -> models.Device:
 
 def start_over(device: models.Device, now: int) -> None:
     """Forget everything personal about a Kindle and wait for its first setup again. The Kindle
-    notices it by the mode of its next answer and forgets its own side."""
-    store.start_over(new_device(device.id, device.token_sha256, now))
+    notices it by the mode of its next answer and forgets its own side. The giver's label stays."""
+    fresh = new_device(device.id, device.token_sha256, now)
+    fresh.label = device.label
+    store.start_over(fresh)
     pictures.forget(device.id)
     log.info("%s starts over", device.id)
 

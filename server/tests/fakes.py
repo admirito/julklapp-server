@@ -113,7 +113,7 @@ class World:
         return [match] if "Freiburg" in text else []
 
     def departures(
-        self, address: models.Address, reach_m: int
+        self, address: models.Address, reach_m: int, wait_s: float = 0
     ) -> fetch.Fetched[list[models.Departure]]:
         """What leaves within reach."""
         if self.transit_down:
@@ -129,7 +129,8 @@ class World:
             for one in leaving
             if stops._distance_m(address.lat, address.lon, one.lat, one.lon) <= reach_m
         ]
-        return fetch.Fetched([one.model_copy() for one in near], self.clock.now - self.age_s)
+        at = self.clock.now - self.age_s
+        return fetch.Fetched([one.model_copy() for one in near], at, self.NAME)
 
     def forecast(self, address: models.Address) -> fetch.Fetched[models.Forecast]:
         """Dry and cloudy for a week."""
@@ -147,7 +148,8 @@ class World:
             )
             for i in range(7)
         ]
-        return fetch.Fetched(models.Forecast(hours=hours, days=days), self.clock.now - self.age_s)
+        at = self.clock.now - self.age_s
+        return fetch.Fetched(models.Forecast(hours=hours, days=days), at, self.NAME)
 
 
 class Switzerland:

@@ -13,9 +13,9 @@ one.
 | Task | Command |
 |---|---|
 | Start, stop, look | `tools/server.sh start`, `stop`, `status`, `log` |
-| All tests, linters and type checks | `tools/server.sh check` (about 30 s, no network) |
+| All tests, linters and type checks | `tools/server.sh check` (less than a minute, no network) |
 | A pretend Kindle | `tools/server.sh kindle [--battery] [--lang en] [--out DIR]` |
-| The card pack, icon and gift card | `tools/build.sh [OUTDIR]` |
+| The card pack, icon and gift cards | `tools/build.sh [OUTDIR]` |
 | Make the keys and the admin password | `tools/keys.sh [DIR]`; `start` does it by itself |
 | Offer an update | `tools/server.sh publish FILE.json`, with the JSON file from `tools/release.sh` (CONTRACT.md 2.5) |
 
@@ -27,7 +27,7 @@ variables; `tools/server.sh` also reads them from `local/server.env`:
 | `JANA_PUBLIC_URL` | how phones and the Kindle reach the server; over HTTPS it is also the contact that the data services get with each request |
 | `JANA_CONTACT`, `JANA_GIVER` | the e-mail address for questions, and the giver's first name (may stay empty). The help page shows the address as a picture, so that programs which collect addresses do not find it |
 | `JANA_SOURCE_URL` | where the code is published, for a link on the help page (may stay empty). Transitous wants its users to publish their code |
-| `JANA_VAR`, `JANA_KEYS` | the data folder and the folder with `server-key.pem` and `admin-password` |
+| `JANA_VAR`, `JANA_KEYS` | the data folder and the folder with `server-key.pem`, `admin-password` and, if you have one, `swiss-key` ("Departures in Switzerland" below) |
 
 A second server needs its own `JANA_VAR` and `--port`.
 
@@ -39,10 +39,11 @@ A second server needs its own `JANA_VAR` and `--port`.
 | `minute.py` | keeps a Kindle on its charger in step with the clock |
 | `pictures.py` | which pages a Kindle gets, kept in memory |
 | `addresses.py` | which of the found addresses is the one that somebody typed, or what is near it |
+| `departures.py` | which service tells the departures: the Swiss one in Switzerland, else Transitous |
 | `stops.py` | which stops the departure board shows: the nearest, or what the owner ticked |
 | `board.py`, `outlook.py` | what the departure board and the weather page say, in words |
 | `drawing/` | how it looks: `board_page`, `weather_page`, `jana_cards`, `icons`; `cards` and `typeset` for the offline cards |
-| `sources/` | the data: `transitous.py`, `swisstopo.py` (Swiss addresses), `open_meteo.py`, and the cache in `fetch.py` |
+| `sources/` | the data: `transitous.py`, `opentransportdata.py` (Swiss departures), `timetable.py` (what these two share, such as how stops are named), `swisstopo.py` (Swiss addresses), `open_meteo.py`, and the cache in `fetch.py` |
 | `regions.py` | the codes of states and cantons, for the holidays on the Kindle |
 | `live.py` | whether a change has reached the Kindle, for the phone page |
 | `messages.py` | the messages of family and friends, and the two from Jana |
@@ -55,9 +56,33 @@ A second server needs its own `JANA_VAR` and `--port`.
 **Another data source:** write a module with a `NAME` and the three functions of `transitous.py`,
 `find_addresses`, `find_towns` and `departures` (everything that leaves around an address), and name
 it in `sources/__init__.py`. Nothing stored depends on the source: a ticked stop is kept as its name and
-position.
+position, and its lines by name. So the names have to be those that `timetable.py` makes.
 
-**What to know about the answers of Transitous,** all of it handled in `transitous.py`: a live time
+**Departures in Switzerland** come from [opentransportdata.swiss](https://opentransportdata.swiss),
+the national service, when there is a key for it: a file `swiss-key` in the keys folder, with
+nothing else in it. A new file counts at once; with systemd after a restart, since it hands out
+copies. The key is free; you get one for "OJP 2.0" in the [API
+manager](https://api-manager.opentransportdata.swiss) of the service. It allows 50 requests a minute
+and 20,000 a day. `departures.py` has the rule: an address in Switzerland, by its canton, or by its
+time zone where the canton is not known, goes to this service. Transitous serves all others, and it
+steps in whenever the Swiss service has no key, does not answer, refuses, or finds nothing. The
+board names the one that answered, as the terms of both ask.
+
+Both have the same timetable and nearly the same delays, and name the stops alike, so a ticked stop is the
+same at both. Transitous names some trains differently: "9" for the S9, "75" for the IR75, "1" for the
+RE1. While it stands in, such a line can show although the owner has hidden it.
+
+What to expect of the Swiss service; how it is asked stands in `opentransportdata.py`:
+
+- It knows the next 24 hours. A bus on Monday, seen from Saturday, comes from Transitous.
+- Its answers are large and not compressed: in the rush hour 4 MB at Zurich's main station and 0.4 MB in a
+  small town, in half a second to two seconds.
+- More than 50 stops are too many for one request, as when the phone page looks for "stops farther away" in
+  a city. Then Transitous answers, and `/admin` has a last error that says so.
+- Sometimes one trip breaks the service: each request that would have it in the answer gets an error 500,
+  until the trip is over. Then Transitous stands in.
+
+**What to know about the answers of Transitous,** handled in `transitous.py` and `timetable.py`: a live time
 five or more minutes before the timetable is nearly always a mistake, so the timetable counts
 instead. A train in two halves, or in two timetables, is listed twice; it runs as long as one entry
 has a live time, and the later time is right. What is cancelled is also marked as closed for
@@ -93,13 +118,15 @@ and on top when its data came.
 The Kindle's own clock may be up to two minutes off; only then does the Kindle set it. It tells its
 time with each question, so the server can say in that clock how long the minutes hold.
 
-**The load on Transitous:** one request per place every minute from 6 to 9, every two minutes for the
-rest of the day, and every five minutes from 23 to 5 and while nothing leaves within half an hour.
-That is at most about 700 a day while a Kindle is on its charger, and 850 at a remote place that has
-to look farther out. `_pause_min` in `transitous.py` decides. Transitous hears of delays once a
-minute itself. Its terms speak of heavy use from 720 a day on, for requests that cost it more than
-this one. The service is run by volunteers. It wants users to publish their code, to name a contact,
-and to link to its sources, which the help page does.
+**The load on the services.** The Swiss one is asked once a minute for each Kindle on its charger,
+day and night: 1440 requests a day, and at most a few dozen more, for the names of stops and where
+an answer was cut off too early. Transitous gets one request per place every minute from 6 to 9,
+every two minutes for the rest of the day, and every five minutes from 23 to 5 and while nothing
+leaves within half an hour. That is at most about 700 a day while a Kindle is on its charger, and
+850 at a remote place that has to look farther out. `_pause_min` in `transitous.py` decides.
+Transitous hears of delays once a minute itself. Its terms speak of heavy use from 720 a day on, for
+requests that cost it more than this one. The service is run by volunteers. It wants users to
+publish their code, to name a contact, and to link to its sources, which the help page does.
 
 ## How it behaves when something fails
 
@@ -108,8 +135,10 @@ and to link to its sources, which the help page does.
   times, until the last known one has left (about 90 minutes in a city); the weather lasts 6 hours.
   Then the page is left out, and with no page at all the Kindle shows its offline cards. Both come
   back by themselves.
-- A source that is slow: nobody waits longer than 3 seconds while there is older data. The answer
-  still comes in, for the next board.
+- The Swiss timetable service does not answer, or refuses: the board goes on with its last answer for one
+  minute, then with Transitous. When both are down, the newest answer of the two stays in use, as above.
+- A source that is slow: nobody waits for it longer than 3 seconds while there is older data, or another
+  source. The answer still comes in, for the next board.
 - An answer does not reach the Kindle: 90 seconds after the last one it shows clock times in place of
   the minutes, until it hears from the server again.
 - An address search is slow or down during the setup: after 5 seconds the other one has to do. When
@@ -130,7 +159,7 @@ expects; steps 4 and 5 below hold there too. Or as a container, as described her
 speaks plain HTTP to its own host; a reverse proxy there does HTTPS.
 
 1. Copy this folder to the host. Next to `compose.yaml`, make `data/keys/` with `server-key.pem` and
-   `admin-password`, as `tools/keys.sh` made them. The Kindle trusts only this server key. The
+   `admin-password`, as `tools/keys.sh` made them, and with your `swiss-key` if you have one. The Kindle trusts only this server key. The
    **master key**, which signs updates, never goes to a host. The folder must belong to user 1000:
    `chown -R 1000:1000 data`.
 2. Write the settings into a file `.env` there:
@@ -160,7 +189,8 @@ speaks plain HTTP to its own host; a reverse proxy there does HTTPS.
 the reason: `key`, when answers cannot be signed, or `data`, when the hourly copy of the database
 has failed for two hours, such as on a full disk. In every answer, `sources_down` names a data
 source that has failed for an hour, and `silent_kindles` counts those without a word for two days.
-`/admin` shows each Kindle, its last contact and its warnings.
+`/admin` shows each Kindle, its last contact and its warnings. With more than one, give each a label there:
+the messages and the questions before "Start over" then say which one is meant. Its owner never sees it.
 
 **A new owner:** "Start over" on `/admin` forgets the address, the settings, all messages and phone
 logins. The Kindle notices and greets like on the first day.

@@ -1,0 +1,507 @@
+<?xml version="1.0" encoding="utf-8"?>
+<OJP xmlns="http://www.vdv.de/ojp" xmlns:siri="http://www.siri.org.uk/siri" version="2.0">
+<OJPResponse>
+<siri:ServiceDelivery>
+<siri:ResponseTimestamp>2026-12-26T23:47:22.7254433+01:00</siri:ResponseTimestamp>
+<OJPStopEventDelivery>
+<siri:ResponseTimestamp>2026-12-26T23:47:22.5892114+01:00</siri:ResponseTimestamp>
+<siri:RequestMessageRef>1</siri:RequestMessageRef>
+<StopEventResponseContext>
+<Places>
+<Place>
+<StopPlace>
+<StopPlaceRef>ch:1:sloid:3000</StopPlaceRef>
+<StopPlaceName>
+<Text xml:lang="de">Zürich HB</Text>
+</StopPlaceName>
+</StopPlace>
+<Name>
+<Text xml:lang="de">Zürich HB</Text>
+</Name>
+<GeoPosition>
+<siri:Longitude>8.53876</siri:Longitude>
+<siri:Latitude>47.37882</siri:Latitude>
+</GeoPosition>
+</Place>
+<Place>
+<TopographicPlace>
+<TopographicPlaceCode>23026261:27</TopographicPlaceCode>
+<TopographicPlaceName>
+<Text xml:lang="de">Zürich</Text>
+</TopographicPlaceName>
+</TopographicPlace>
+<Name>
+<Text xml:lang="de">Zürich</Text>
+</Name>
+<GeoPosition>
+<siri:Longitude>8.53876</siri:Longitude>
+<siri:Latitude>47.37882</siri:Latitude>
+</GeoPosition>
+</Place>
+<Place>
+<StopPoint>
+<siri:StopPointRef>ch:1:sloid:3000:503:44</siri:StopPointRef>
+<StopPointName>
+<Text xml:lang="de">Zürich HB</Text>
+</StopPointName>
+<ParentRef>ch:1:sloid:3000</ParentRef>
+</StopPoint>
+<Name>
+<Text xml:lang="de">Zürich HB</Text>
+</Name>
+<GeoPosition>
+<siri:Longitude>8.5389</siri:Longitude>
+<siri:Latitude>47.37905</siri:Latitude>
+</GeoPosition>
+</Place>
+<Place>
+<StopPoint>
+<siri:StopPointRef>ch:1:sloid:3000:8:14</siri:StopPointRef>
+<StopPointName>
+<Text xml:lang="de">Zürich HB</Text>
+</StopPointName>
+<ParentRef>ch:1:sloid:3000</ParentRef>
+</StopPoint>
+<Name>
+<Text xml:lang="de">Zürich HB</Text>
+</Name>
+<GeoPosition>
+<siri:Longitude>8.53667</siri:Longitude>
+<siri:Latitude>47.37913</siri:Latitude>
+</GeoPosition>
+</Place>
+<Place>
+<StopPoint>
+<siri:StopPointRef>ch:1:sloid:3000:2:3</siri:StopPointRef>
+<StopPointName>
+<Text xml:lang="de">Zürich HB</Text>
+</StopPointName>
+<ParentRef>ch:1:sloid:3000</ParentRef>
+</StopPoint>
+<Name>
+<Text xml:lang="de">Zürich HB</Text>
+</Name>
+<GeoPosition>
+<siri:Longitude>8.53621</siri:Longitude>
+<siri:Latitude>47.37835</siri:Latitude>
+</GeoPosition>
+</Place>
+</Places>
+</StopEventResponseContext>
+<StopEventResult>
+<StopEvent>
+<ThisCall>
+<CallAtStop>
+<siri:StopPointRef>ch:1:sloid:3000:8:14</siri:StopPointRef>
+<StopPointName>
+<Text xml:lang="de">Zürich HB</Text>
+</StopPointName>
+<PlannedQuay>
+<Text xml:lang="de">14</Text>
+</PlannedQuay>
+<ServiceDeparture>
+<TimetabledTime>2026-12-26T23:02:00Z</TimetabledTime>
+<EstimatedTime>2026-12-26T23:08:06Z</EstimatedTime>
+</ServiceDeparture>
+</CallAtStop>
+</ThisCall>
+<Service>
+<PublicCode>IC8</PublicCode>
+<Mode>
+<PtMode>rail</PtMode>
+<siri:RailSubmode>highSpeedRail</siri:RailSubmode>
+<Name>
+<Text xml:lang="de">Zug</Text>
+</Name>
+<ShortName>
+<Text xml:lang="de">IC</Text>
+</ShortName>
+</Mode>
+<PublishedServiceName>
+<Text xml:lang="de">IC8</Text>
+</PublishedServiceName>
+<DestinationStopPointRef>ch:1:sloid:7000:0:1816</DestinationStopPointRef>
+<DestinationText>
+<Text xml:lang="de">Bern</Text>
+</DestinationText>
+</Service>
+</StopEvent>
+</StopEventResult>
+<StopEventResult>
+<StopEvent>
+<ThisCall>
+<CallAtStop>
+<siri:StopPointRef>ch:1:sloid:3000:2:3</siri:StopPointRef>
+<StopPointName>
+<Text xml:lang="de">Zürich HB</Text>
+</StopPointName>
+<PlannedQuay>
+<Text xml:lang="de">17</Text>
+</PlannedQuay>
+<EstimatedQuay>
+<Text xml:lang="de">3</Text>
+</EstimatedQuay>
+<ServiceDeparture>
+<TimetabledTime>2026-12-26T23:08:00Z</TimetabledTime>
+<EstimatedTime>2026-12-26T23:08:36Z</EstimatedTime>
+</ServiceDeparture>
+</CallAtStop>
+</ThisCall>
+<Service>
+<PublicCode>IR37</PublicCode>
+<Mode>
+<PtMode>rail</PtMode>
+<siri:RailSubmode>interregionalRail</siri:RailSubmode>
+<Name>
+<Text xml:lang="de">Zug</Text>
+</Name>
+<ShortName>
+<Text xml:lang="de">IR</Text>
+</ShortName>
+</Mode>
+<PublishedServiceName>
+<Text xml:lang="de">IR37</Text>
+</PublishedServiceName>
+<DestinationStopPointRef>ch:1:sloid:10:4:8</DestinationStopPointRef>
+<DestinationText>
+<Text xml:lang="de">Basel SBB</Text>
+</DestinationText>
+</Service>
+</StopEvent>
+</StopEventResult>
+<StopEventResult>
+<StopEvent>
+<ThisCall>
+<CallAtStop>
+<siri:StopPointRef>ch:1:sloid:3000:503:44</siri:StopPointRef>
+<StopPointName>
+<Text xml:lang="de">Zürich HB</Text>
+</StopPointName>
+<PlannedQuay>
+<Text xml:lang="de">43/44</Text>
+</PlannedQuay>
+<ServiceDeparture>
+<TimetabledTime>2026-12-26T23:08:00Z</TimetabledTime>
+<EstimatedTime>2026-12-26T23:08:18Z</EstimatedTime>
+</ServiceDeparture>
+</CallAtStop>
+</ThisCall>
+<Service>
+<PublicCode>S3</PublicCode>
+<Mode>
+<PtMode>rail</PtMode>
+<siri:RailSubmode>local</siri:RailSubmode>
+<Name>
+<Text xml:lang="de">Zug</Text>
+</Name>
+<ShortName>
+<Text xml:lang="de">S</Text>
+</ShortName>
+</Mode>
+<PublishedServiceName>
+<Text xml:lang="de">S3</Text>
+</PublishedServiceName>
+<DestinationStopPointRef>ch:1:sloid:3123:1:1</DestinationStopPointRef>
+<DestinationText>
+<Text xml:lang="de">Wetzikon ZH</Text>
+</DestinationText>
+</Service>
+</StopEvent>
+</StopEventResult>
+</OJPStopEventDelivery>
+<OJPStopEventDelivery>
+<siri:ResponseTimestamp>2026-12-26T23:47:22.4397151+01:00</siri:ResponseTimestamp>
+<siri:RequestMessageRef>2</siri:RequestMessageRef>
+<ErrorCondition>
+<StopEventProblemType>STOPEVENT_NOEVENTFOUND</StopEventProblemType>
+</ErrorCondition>
+</OJPStopEventDelivery>
+<OJPStopEventDelivery>
+<siri:ResponseTimestamp>2026-12-26T23:47:22.4361219+01:00</siri:ResponseTimestamp>
+<siri:RequestMessageRef>0</siri:RequestMessageRef>
+<StopEventResponseContext>
+<Places>
+<Place>
+<StopPlace>
+<StopPlaceRef>ch:1:sloid:91067</StopPlaceRef>
+<StopPlaceName>
+<Text xml:lang="de">Zürich, Bahnhofstrasse/HB</Text>
+</StopPlaceName>
+</StopPlace>
+<Name>
+<Text xml:lang="de">Zürich, Bahnhofstrasse/HB</Text>
+</Name>
+<GeoPosition>
+<siri:Longitude>8.5395</siri:Longitude>
+<siri:Latitude>47.37611</siri:Latitude>
+</GeoPosition>
+</Place>
+<Place>
+<StopPoint>
+<siri:StopPointRef>ch:1:sloid:91067::1</siri:StopPointRef>
+<StopPointName>
+<Text xml:lang="de">Zürich, Bahnhofstrasse/HB</Text>
+</StopPointName>
+<ParentRef>ch:1:sloid:91067</ParentRef>
+</StopPoint>
+<Name>
+<Text xml:lang="de">Zürich, Bahnhofstrasse/HB</Text>
+</Name>
+<GeoPosition>
+<siri:Longitude>8.5395</siri:Longitude>
+<siri:Latitude>47.37611</siri:Latitude>
+</GeoPosition>
+</Place>
+<Place>
+<TopographicPlace>
+<TopographicPlaceCode>23026261:27</TopographicPlaceCode>
+<TopographicPlaceName>
+<Text xml:lang="de">Zürich</Text>
+</TopographicPlaceName>
+</TopographicPlace>
+<Name>
+<Text xml:lang="de">Zürich</Text>
+</Name>
+<GeoPosition>
+<siri:Longitude>8.5395</siri:Longitude>
+<siri:Latitude>47.37611</siri:Latitude>
+</GeoPosition>
+</Place>
+<Place>
+<StopPoint>
+<siri:StopPointRef>ch:1:sloid:91067::0</siri:StopPointRef>
+<StopPointName>
+<Text xml:lang="de">Zürich, Bahnhofstrasse/HB</Text>
+</StopPointName>
+<ParentRef>ch:1:sloid:91067</ParentRef>
+</StopPoint>
+<Name>
+<Text xml:lang="de">Zürich, Bahnhofstrasse/HB</Text>
+</Name>
+<GeoPosition>
+<siri:Longitude>8.53934</siri:Longitude>
+<siri:Latitude>47.37597</siri:Latitude>
+</GeoPosition>
+</Place>
+</Places>
+</StopEventResponseContext>
+<StopEventResult>
+<StopEvent>
+<ThisCall>
+<CallAtStop>
+<siri:StopPointRef>ch:1:sloid:91067::0</siri:StopPointRef>
+<StopPointName>
+<Text xml:lang="de">Zürich, Bahnhofstrasse/HB</Text>
+</StopPointName>
+<ServiceDeparture>
+<TimetabledTime>2026-12-26T22:49:36Z</TimetabledTime>
+<EstimatedTime>2026-12-26T22:49:42Z</EstimatedTime>
+</ServiceDeparture>
+</CallAtStop>
+</ThisCall>
+<Service>
+<PublicCode>11</PublicCode>
+<Mode>
+<PtMode>tram</PtMode>
+<siri:TramSubmode>cityTram</siri:TramSubmode>
+<Name>
+<Text xml:lang="de">Tram</Text>
+</Name>
+<ShortName>
+<Text xml:lang="de">T</Text>
+</ShortName>
+</Mode>
+<PublishedServiceName>
+<Text xml:lang="de">11</Text>
+</PublishedServiceName>
+<DestinationStopPointRef>ch:1:sloid:76182::1</DestinationStopPointRef>
+<DestinationText>
+<Text xml:lang="de">Bahnhof Tiefenbrunnen</Text>
+</DestinationText>
+</Service>
+</StopEvent>
+</StopEventResult>
+<StopEventResult>
+<StopEvent>
+<ThisCall>
+<CallAtStop>
+<siri:StopPointRef>ch:1:sloid:91067::1</siri:StopPointRef>
+<StopPointName>
+<Text xml:lang="de">Zürich, Bahnhofstrasse/HB</Text>
+</StopPointName>
+<ServiceDeparture>
+<TimetabledTime>2026-12-26T22:51:48Z</TimetabledTime>
+<EstimatedTime>2026-12-26T22:53:54Z</EstimatedTime>
+</ServiceDeparture>
+</CallAtStop>
+</ThisCall>
+<Service>
+<PublicCode>11</PublicCode>
+<Mode>
+<PtMode>tram</PtMode>
+<siri:TramSubmode>cityTram</siri:TramSubmode>
+<Name>
+<Text xml:lang="de">Tram</Text>
+</Name>
+<ShortName>
+<Text xml:lang="de">T</Text>
+</ShortName>
+</Mode>
+<PublishedServiceName>
+<Text xml:lang="de">11</Text>
+</PublishedServiceName>
+<DestinationStopPointRef>ch:1:sloid:91049::1</DestinationStopPointRef>
+<DestinationText>
+<Text xml:lang="de">Auzelg</Text>
+</DestinationText>
+</Service>
+</StopEvent>
+</StopEventResult>
+<StopEventResult>
+<StopEvent>
+<ThisCall>
+<CallAtStop>
+<siri:StopPointRef>ch:1:sloid:91067::1</siri:StopPointRef>
+<StopPointName>
+<Text xml:lang="de">Zürich, Bahnhofstrasse/HB</Text>
+</StopPointName>
+<ServiceDeparture>
+<TimetabledTime>2026-12-26T22:53:54Z</TimetabledTime>
+<EstimatedTime>2026-12-26T22:53:06Z</EstimatedTime>
+</ServiceDeparture>
+</CallAtStop>
+</ThisCall>
+<Service>
+<PublicCode>13</PublicCode>
+<Mode>
+<PtMode>tram</PtMode>
+<siri:TramSubmode>cityTram</siri:TramSubmode>
+<Name>
+<Text xml:lang="de">Tram</Text>
+</Name>
+<ShortName>
+<Text xml:lang="de">T</Text>
+</ShortName>
+</Mode>
+<PublishedServiceName>
+<Text xml:lang="de">13</Text>
+</PublishedServiceName>
+<DestinationStopPointRef>ch:1:sloid:91136::0</DestinationStopPointRef>
+<DestinationText>
+<Text xml:lang="de">Frankental</Text>
+</DestinationText>
+</Service>
+</StopEvent>
+</StopEventResult>
+<StopEventResult>
+<StopEvent>
+<ThisCall>
+<CallAtStop>
+<siri:StopPointRef>ch:1:sloid:91067::0</siri:StopPointRef>
+<StopPointName>
+<Text xml:lang="de">Zürich, Bahnhofstrasse/HB</Text>
+</StopPointName>
+<ServiceDeparture>
+<TimetabledTime>2026-12-26T23:04:36Z</TimetabledTime>
+<EstimatedTime>2026-12-26T23:05:30Z</EstimatedTime>
+</ServiceDeparture>
+</CallAtStop>
+</ThisCall>
+<Service>
+<PublicCode>11</PublicCode>
+<Mode>
+<PtMode>tram</PtMode>
+<siri:TramSubmode>cityTram</siri:TramSubmode>
+<Name>
+<Text xml:lang="de">Tram</Text>
+</Name>
+<ShortName>
+<Text xml:lang="de">T</Text>
+</ShortName>
+</Mode>
+<PublishedServiceName>
+<Text xml:lang="de">11</Text>
+</PublishedServiceName>
+<DestinationStopPointRef>ch:1:sloid:76182::1</DestinationStopPointRef>
+<DestinationText>
+<Text xml:lang="de">Bahnhof Tiefenbrunnen</Text>
+</DestinationText>
+</Service>
+</StopEvent>
+</StopEventResult>
+<StopEventResult>
+<StopEvent>
+<ThisCall>
+<CallAtStop>
+<siri:StopPointRef>ch:1:sloid:91067::0</siri:StopPointRef>
+<StopPointName>
+<Text xml:lang="de">Zürich, Bahnhofstrasse/HB</Text>
+</StopPointName>
+<ServiceDeparture>
+<TimetabledTime>2026-12-26T23:19:00Z</TimetabledTime>
+</ServiceDeparture>
+<NotServicedStop>true</NotServicedStop>
+</CallAtStop>
+</ThisCall>
+<Service>
+<PublicCode>11</PublicCode>
+<Mode>
+<PtMode>tram</PtMode>
+<siri:TramSubmode>cityTram</siri:TramSubmode>
+<Name>
+<Text xml:lang="de">Tram</Text>
+</Name>
+<ShortName>
+<Text xml:lang="de">T</Text>
+</ShortName>
+</Mode>
+<PublishedServiceName>
+<Text xml:lang="de">11</Text>
+</PublishedServiceName>
+<DestinationStopPointRef>ch:1:sloid:76182::1</DestinationStopPointRef>
+<DestinationText>
+<Text xml:lang="de">Bahnhof Tiefenbrunnen</Text>
+</DestinationText>
+<Cancelled>true</Cancelled>
+</Service>
+</StopEvent>
+</StopEventResult>
+<StopEventResult>
+<StopEvent>
+<ThisCall>
+<CallAtStop>
+<siri:StopPointRef>ch:1:sloid:91067::0</siri:StopPointRef>
+<StopPointName>
+<Text xml:lang="de">Zürich, Bahnhofstrasse/HB</Text>
+</StopPointName>
+<ServiceDeparture>
+<TimetabledTime>2026-12-27T04:04:00Z</TimetabledTime>
+</ServiceDeparture>
+</CallAtStop>
+</ThisCall>
+<Service>
+<PublicCode>11</PublicCode>
+<Mode>
+<PtMode>tram</PtMode>
+<siri:TramSubmode>cityTram</siri:TramSubmode>
+<Name>
+<Text xml:lang="de">Tram</Text>
+</Name>
+<ShortName>
+<Text xml:lang="de">T</Text>
+</ShortName>
+</Mode>
+<PublishedServiceName>
+<Text xml:lang="de">11</Text>
+</PublishedServiceName>
+<DestinationStopPointRef>ch:1:sloid:76182::1</DestinationStopPointRef>
+<DestinationText>
+<Text xml:lang="de">Zürich Tiefenbrunnen, Bahnhof</Text>
+</DestinationText>
+</Service>
+</StopEvent>
+</StopEventResult>
+</OJPStopEventDelivery>
+</siri:ServiceDelivery>
+</OJPResponse>
+</OJP>

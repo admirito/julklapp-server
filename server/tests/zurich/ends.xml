@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<OJP xmlns="http://www.vdv.de/ojp" xmlns:siri="http://www.siri.org.uk/siri" version="2.0">
+<OJPResponse>
+<siri:ServiceDelivery>
+<siri:ResponseTimestamp>2026-12-27T00:05:27.316502+01:00</siri:ResponseTimestamp>
+<OJPLocationInformationDelivery>
+<siri:ResponseTimestamp>2026-12-27T00:05:27.3164187+01:00</siri:ResponseTimestamp>
+<siri:RequestMessageRef>1</siri:RequestMessageRef>
+<PlaceResult>
+<Place>
+<StopPlace>
+<StopPlaceRef>ch:1:sloid:91049</StopPlaceRef>
+<StopPlaceName>
+<Text xml:lang="de">Zürich, Auzelg</Text>
+</StopPlaceName>
+</StopPlace>
+<Name>
+<Text xml:lang="de">Zürich</Text>
+</Name>
+<GeoPosition>
+<siri:Longitude>8.56884</siri:Longitude>
+<siri:Latitude>47.41709</siri:Latitude>
+</GeoPosition>
+<Mode>
+<PtMode>tram</PtMode>
+<siri:TramSubmode>cityTram</siri:TramSubmode>
+</Mode>
+<Mode>
+<PtMode>bus</PtMode>
+<siri:BusSubmode>localBus</siri:BusSubmode>
+</Mode>
+</Place>
+</PlaceResult>
+</OJPLocationInformationDelivery>
+<OJPLocationInformationDelivery>
+<siri:ResponseTimestamp>2026-12-27T00:05:27.3164243+01:00</siri:ResponseTimestamp>
+<siri:RequestMessageRef>2</siri:RequestMessageRef>
+<PlaceResult>
+<Place>
+<StopPlace>
+<StopPlaceRef>ch:1:sloid:91136</StopPlaceRef>
+<StopPlaceName>
+<Text xml:lang="de">Zürich, Frankental</Text>
+</StopPlaceName>
+</StopPlace>
+<Name>
+<Text xml:lang="de">Zürich</Text>
+</Name>
+<GeoPosition>
+<siri:Longitude>8.48163</siri:Longitude>
+<siri:Latitude>47.40547</siri:Latitude>
+</GeoPosition>
+<Mode>
+<PtMode>tram</PtMode>
+<siri:TramSubmode>cityTram</siri:TramSubmode>
+</Mode>
+<Mode>
+<PtMode>bus</PtMode>
+<siri:BusSubmode>localBus</siri:BusSubmode>
+</Mode>
+</Place>
+</PlaceResult>
+</OJPLocationInformationDelivery>
+<OJPLocationInformationDelivery>
+<siri:ResponseTimestamp>2026-12-27T00:05:27.3164187+01:00</siri:ResponseTimestamp>
+<siri:RequestMessageRef>0</siri:RequestMessageRef>
+<PlaceResult>
+<Place>
+<StopPlace>
+<StopPlaceRef>ch:1:sloid:76182</StopPlaceRef>
+<StopPlaceName>
+<Text xml:lang="de">Zürich Tiefenbrunnen, Bahnhof</Text>
+</StopPlaceName>
+</StopPlace>
+<Name>
+<Text xml:lang="de">Zürich</Text>
+</Name>
+<GeoPosition>
+<siri:Longitude>8.56099</siri:Longitude>
+<siri:Latitude>47.35042</siri:Latitude>
+</GeoPosition>
+<Mode>
+<PtMode>tram</PtMode>
+<siri:TramSubmode>cityTram</siri:TramSubmode>
+</Mode>
+<Mode>
+<PtMode>bus</PtMode>
+<siri:BusSubmode>localBus</siri:BusSubmode>
+</Mode>
+</Place>
+</PlaceResult>
+</OJPLocationInformationDelivery>
+</siri:ServiceDelivery>
+</OJPResponse>
+</OJP>

@@ -19,8 +19,12 @@ chmod 700 "$KEYS"
 
 for name in server master; do
     if [ ! -f "$KEYS/$name-key.pem" ]; then
+        # A laptop that only installs has just this half. A new pair would lock the Kindles out.
+        if [ -f "$KEYS/$name-pub.pem" ]; then
+            echo "keys.sh: $KEYS has $name-pub.pem without $name-key.pem; copy that from where it was made" >&2
+            exit 1
+        fi
         openssl ecparam -name prime256v1 -genkey -noout -out "$KEYS/$name-key.pem"
-        rm -f "$KEYS/$name-pub.pem"
     fi
     if [ ! -f "$KEYS/$name-pub.pem" ]; then
         openssl ec -in "$KEYS/$name-key.pem" -pubout -out "$KEYS/$name-pub.pem" 2>/dev/null

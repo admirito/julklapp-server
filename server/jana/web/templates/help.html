@@ -54,7 +54,7 @@
 
 <h2>Was der Server über dich weiß</h2>
 <ul>
-<li><b>Deine Adresse</b> und den Namen, den du dem Ort gibst. Der Fahrplandienst Transitous bekommt die Adresse für die Abfahrten, der Wetterdienst Open-Meteo nur die ungefähre Gegend. Was du bei der Suche nach der Adresse eintippst, bekommt Transitous, und das Schweizer Bundesamt swisstopo, wenn die Adresse in der Schweiz liegen kann. Keiner von ihnen erfährt, wer du bist.</li>
+<li><b>Deine Adresse</b> und den Namen, den du dem Ort gibst. Der Fahrplandienst Transitous bekommt die Adresse für die Abfahrten, in der Schweiz auch der Schweizer Fahrplandienst opentransportdata.swiss, und der Wetterdienst Open-Meteo nur die ungefähre Gegend. Was du bei der Suche nach der Adresse eintippst, bekommt Transitous, und das Schweizer Bundesamt swisstopo, wenn die Adresse in der Schweiz liegen kann. Keiner von ihnen erfährt, wer du bist.</li>
 <li><b>Die Nachrichten</b> von Familie und Freunden.</li>
 <li>Wie es dem Kindle geht, zum Beispiel sein Akkustand.</li>
 </ul>
@@ -116,7 +116,7 @@
 
 <h2>What the server knows about you</h2>
 <ul>
-<li><b>Your address</b> and the name you give the place. The timetable service Transitous gets the address for the departures, the weather service Open-Meteo only the rough area. What you type to find the address goes to Transitous, and to the Swiss federal office swisstopo if the address can be in Switzerland. None of them learns who you are.</li>
+<li><b>Your address</b> and the name you give the place. The timetable service Transitous gets the address for the departures, in Switzerland also the Swiss timetable service opentransportdata.swiss, and the weather service Open-Meteo only the rough area. What you type to find the address goes to Transitous, and to the Swiss federal office swisstopo if the address can be in Switzerland. None of them learns who you are.</li>
 <li><b>The messages</b> from family and friends.</li>
 <li>How the Kindle is doing, such as its battery level.</li>
 </ul>
@@ -127,5 +127,5 @@
 {% endif %}
 <p class="mail" id="address" role="status"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="38" height="28" rx="4"/><path d="M6 13l18 14 18-14"/></svg><img src="/help/address.png" alt="{{ t("mail_picture") }}"></p>
 <button type="button" id="mail" data-address="{{ mirrored }}" data-subject="{{ t("site") }}" hidden>{{ t("mail_write") }}</button>
-<p class="small back">{{ t("data_from", source="") }}<a href="https://transitous.org/sources/">Transitous</a>, <a href="https://open-meteo.com/">Open-Meteo</a>, <a href="https://www.swisstopo.admin.ch/">©swisstopo</a>{% if settings.source_url %} · <a href="{{ settings.source_url }}">{{ t("source_code") }}</a>{% endif %}</p>
+<p class="small back">{{ t("data_from", source="") }}<a href="https://transitous.org/sources/">Transitous</a>, <a href="https://opentransportdata.swiss/">opentransportdata.swiss</a>, <a href="https://open-meteo.com/">Open-Meteo</a>, <a href="https://www.swisstopo.admin.ch/">©swisstopo</a>{% if settings.source_url %} · <a href="{{ settings.source_url }}">{{ t("source_code") }}</a>{% endif %}</p>
 {% endblock %}

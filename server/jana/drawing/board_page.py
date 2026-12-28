@@ -41,7 +41,6 @@ def draw(
     title: str,
     now_weather: models.Hour | None,
     room: int,
-    source: str,
     lang: models.Lang,
 ) -> PIL.Image.Image:
     """The page. `room` stays white above the strip for the Kindle's message box."""
@@ -50,7 +49,7 @@ def draw(
     notes = [] if page.live else [texts.t("only_timetable", lang)]
     if page.old_delays:
         notes = [texts.t("old_delays", lang, time=f"{page.old_delays:%H:%M}")]
-    floor = layout.footer(pen, notes, source, canvas.BOTTOM - room, lang)
+    floor = layout.footer(pen, notes, page.source, canvas.BOTTOM - room, lang)
 
     page = page.model_copy(deep=True)
     scale = fit(page, floor - top)

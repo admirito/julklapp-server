@@ -94,7 +94,7 @@ def test_a_ticked_stop_keeps_its_next_bus(
     departures = world.departures
 
     def asked(
-        address: models.Address, reach_m: int
+        address: models.Address, reach_m: int, wait_s: float
     ) -> sources.fetch.Fetched[list[models.Departure]]:
         reaches.append(reach_m)
         return departures(address, reach_m)

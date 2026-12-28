@@ -110,6 +110,8 @@ class Device(pydantic.BaseModel):
     it may have; a new kind of value gets a new field, so that the version before can read it."""
 
     id: str
+    #: The giver's name for it on their own page, to tell several Kindles apart.
+    label: str = ""
     token_sha256: str
     mode: Mode
     created: int

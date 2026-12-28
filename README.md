@@ -8,8 +8,9 @@ The texts speak in the voice of Jana, who gives the present.
 
 What it can do:
 
-- departures for any address in Germany and Switzerland, from [Transitous](https://transitous.org/):
-  delays and cancellations, and an honest word where only the timetable is known;
+- departures for any address in Germany and Switzerland, from [Transitous](https://transitous.org/), and
+  for Swiss ones also from the national service [opentransportdata.swiss](https://opentransportdata.swiss),
+  if you have a key for it: delays and cancellations, and an honest word where only the timetable is known;
 - the weather from [Open-Meteo](https://open-meteo.com/);
 - setup on a phone through a QR code, with no account and no app;
 - messages from anyone who has the link;
@@ -67,3 +68,4 @@ These parts have licenses of their own:
 The departures and the weather are not part of this code. Who shows them has to name the services; the
 help page does. Open-Meteo is free for use without profit, and its data is under CC BY 4.0. Transitous is
 run by volunteers: please read [what they ask for](https://transitous.org/api/) before you use it.
+opentransportdata.swiss has [terms of use](https://opentransportdata.swiss/en/terms-of-use/) too.

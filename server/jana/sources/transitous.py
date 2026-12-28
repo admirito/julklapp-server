@@ -7,26 +7,15 @@ timetable, so nothing here uses them.
 
 import datetime
 import itertools
-import re
 import time
 import typing
 import zoneinfo
 
 from jana import models, regions
-from jana.sources import fetch
+from jana.sources import fetch, timetable
 
 API = "https://api.transitous.org/api"
 NAME = "Transitous"
-#: How far ahead departures are read: an hour asleep, and half an hour to look at. Where little
-#: leaves, at least the next few, however late.
-WINDOW_S = 90 * 60
-AT_LEAST = 40
-#: But not those of the next season: some stops in the mountains are only for hikers in summer. The
-#: board names a later day by its weekday, which is clear for this long.
-LATEST = datetime.timedelta(days=6)
-#: A live time this long before the timetable is nearly always a mistake: one tram is taken for a
-#: later one of the same line. Then only the timetable counts.
-TOO_EARLY = datetime.timedelta(minutes=5)
 #: The source drops a departure when its live time has passed, also a mistaken one. So the request
 #: starts this far back, or such a tram would leave the board before it comes.
 LOOK_BACK_S = 30 * 60
@@ -104,37 +93,6 @@ class _StopTime(typing.TypedDict, total=False):
     source: str
 
 
-# --- names -----------------------------------------------------------------------------------
-
-
-def _clean(name: str, city: str) -> str:
-    """A stop or destination as people say it: without the operator's additions, and without the
-    city it lies in ("Zürich, Paradeplatz" in Zürich is "Paradeplatz")."""
-    name = re.sub(rf"\s*\((Kr |Tram|Bus|tief|{re.escape(city)})[^)]*\)| \[\w+\]", "", name)
-    name = re.sub(r"^(S\+U|S|U) (?=[A-ZÄÖÜ])", "", name)
-    name = re.sub(r" Bhf\b(?!/)", "", name.split(" via ")[0]).strip()
-    short = re.sub(rf"^{re.escape(city)}[ ,]+(?=[A-ZÄÖÜ])", "", name) if city else name
-    if short == city:
-        return f"{city} Bahnhof"
-    return "Hauptbahnhof" if short == "Hbf" else short
-
-
-def _destination(headsign: str, city: str) -> str:
-    """Where a vehicle goes. In another town its station is not worth a word: feeds disagree on
-    how to write it, and the town says it all."""
-    name = _clean(headsign, city)
-    return re.sub(r"(?<=\S)((, ?| )(Hbf|Hauptbahnhof)|, ?Bahnhof)$", "", name)
-
-
-def _line(stop_time: _StopTime) -> str:
-    """The line as written on the vehicle; for trains only `displayName` has it. Long-distance
-    trains and buses have a number per trip, which nobody looks for, so all of them count as one
-    line such as "ICE"."""
-    name = stop_time.get("displayName") or stop_time.get("routeShortName") or ""
-    name = name.split(" (")[0].strip()
-    return name.split()[0] if name and stop_time.get("mode") in FAR else name
-
-
 # --- requests --------------------------------------------------------------------------------
 
 
@@ -197,13 +155,15 @@ SOON = datetime.timedelta(minutes=30)
 _cache = fetch.Cache[list[models.Departure]](NAME, fresh_s=120, keep_s=3 * 3600)
 
 
-def departures(address: models.Address, reach_m: int) -> fetch.Fetched[list[models.Departure]]:
+def departures(
+    address: models.Address, reach_m: int, wait_s: float = fetch.LONG_WAIT_S
+) -> fetch.Fetched[list[models.Departure]]:
     """Everything that leaves within `reach_m` of an address, the soonest first."""
     key = f"{address.lat:.5f},{address.lon:.5f} {reach_m}"
     now = datetime.datetime.fromtimestamp(time.time(), zoneinfo.ZoneInfo(address.tz))
     minutes = _pause_min(_cache.last(key) or [], now)
     # The board comes for new data a few seconds before the minute, not always the same number.
-    return _cache.get(key, lambda: _departures(address, reach_m), minutes * 60 - 15)
+    return _cache.get(key, lambda: _departures(address, reach_m), minutes * 60 - 15, wait_s)
 
 
 def _pause_min(known: list[models.Departure], now: datetime.datetime) -> int:
@@ -224,8 +184,8 @@ def _departures(address: models.Address, reach_m: int) -> list[models.Departure]
         "center": f"{address.lat:.6f},{address.lon:.6f}",
         "radius": reach_m,
         "time": f"{start:%Y-%m-%dT%H:%M:%SZ}",
-        "window": LOOK_BACK_S + WINDOW_S,
-        "n": AT_LEAST,
+        "window": LOOK_BACK_S + round(timetable.WINDOW.total_seconds()),
+        "n": timetable.AT_LEAST,
         "arriveBy": "false",
     }
     answer = typing.cast(dict[str, list[_StopTime]], fetch.get_json(f"{API}/v6/stoptimes", params))
@@ -235,37 +195,17 @@ def _departures(address: models.Address, reach_m: int) -> list[models.Departure]
         if departure:
             feeds.setdefault(one.get("source", "").split("/")[0], []).append(departure)
     # Where two feeds overlap, the one that knows most comes first and the others add to it.
-    found: dict[tuple[str, str, datetime.datetime], list[models.Departure]] = {}
-    for feed in sorted(feeds.values(), key=len, reverse=True):
-        for departure in feed:
-            same_minute = found.setdefault((departure.stop, departure.line, departure.planned), [])
-            going = departure.destination
-            twin = next((one for one in same_minute if _same_town(one.destination, going)), None)
-            if twin:
-                _join(twin, departure)
-            else:
-                same_minute.append(departure)
-    ahead = [one for one in itertools.chain(*found.values()) if now <= one.leaves < now + LATEST]
-    return sorted(ahead, key=lambda departure: departure.leaves)
-
-
-def _join(twin: models.Departure, other: models.Departure) -> None:
-    """Two entries for one departure: a train in two halves, or one that is in two feeds. What has a
-    live time is not cancelled, and a train leaves when its later half is there."""
-    live = [one.expected for one in (twin, other) if one.expected]
-    twin.cancelled = not live and (twin.cancelled or other.cancelled)
-    twin.expected = max(live, default=None)
-
-
-def _same_town(one: str, other: str) -> bool:
-    """ "Brandenburg" in one feed is "Brandenburg an der Havel" in another."""
-    return one.startswith(other) or other.startswith(one)
+    largest_first = sorted(feeds.values(), key=len, reverse=True)
+    return timetable.upcoming(itertools.chain(*largest_first), now)
 
 
 def _departure(one: _StopTime, city: str) -> models.Departure | None:
     """A departure in our terms, or None if nobody can board it."""
-    place, line = one["place"], _line(one)
-    stop, destination = _clean(place["name"], city), _destination(one.get("headsign") or "", city)
+    place, far = one["place"], one.get("mode") in FAR
+    # Only `displayName` has the line of a train.
+    line = timetable.line(one.get("displayName") or one.get("routeShortName") or "", far)
+    stop = timetable.clean(place["name"], city)
+    destination = timetable.destination(one.get("headsign") or "", city)
     cancelled = bool(place.get("cancelled") or one.get("tripCancelled"))
     # Nobody can board what is cancelled, and that is worth knowing.
     closed = place.get("pickupType") == "NOT_ALLOWED" and not cancelled
@@ -274,9 +214,8 @@ def _departure(one: _StopTime, city: str) -> models.Departure | None:
     planned = datetime.datetime.fromisoformat(place["scheduledDeparture"])
     expected = None
     if one.get("realTime") and not cancelled:
-        expected = datetime.datetime.fromisoformat(place["departure"])
-        if planned - expected >= TOO_EARLY:
-            expected = None
+        live = datetime.datetime.fromisoformat(place["departure"])
+        expected = timetable.believed(planned, live)
     return models.Departure(
         stop=stop,
         lat=place["lat"],
@@ -287,5 +226,5 @@ def _departure(one: _StopTime, city: str) -> models.Departure | None:
         planned=planned,
         expected=expected,
         cancelled=cancelled,
-        far=one.get("mode") in FAR,
+        far=far,
     )
