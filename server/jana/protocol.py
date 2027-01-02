@@ -82,6 +82,8 @@ class PollRequest(pydantic.BaseModel):
     read: ListOf[Short] = pydantic.Field(default=[], max_length=500)
     #: It has an unread message of its own, such as one for Jana's birthday, and needs the room.
     box: bool = False
+    disk: models.DiskReport | None = None
+    home: models.HomeReport | None = None
 
     @classmethod
     def parse(cls, body: bytes) -> typing.Self:
@@ -270,7 +272,15 @@ def poll(token: str, body: bytes, now: int) -> bytes:
             page=request.state.page,
             fails=request.state.fails,
             bad_sigs=request.state.bad_sigs,
+            disk=request.disk,
+            home=request.home,
         )
+        # A Kindle makes a new nonce for each question. One that cannot write it down sends the old
+        # file again, and throws our answer away.
+        device.repeats = device.repeats + 1 if request.nonce == device.last_nonce else 0
+        device.last_nonce = request.nonce
+        if device.repeats:
+            log.warning("%s sends the same question again, %d times", device.id, device.repeats)
 
     inbox = messages.for_kindle(device, now)
     inbox_rev = messages.rev(inbox)
@@ -310,7 +320,7 @@ def poll(token: str, body: bytes, now: int) -> bytes:
             setup_url=f"{public}/s/{device.setup_code}",
             message_url=f"{public}/m/{device.message_link}",
             help_url=f"{public}/help",
-            updates=releases.offers(device.report),
+            updates=releases.offers(device),
         )
     )
 

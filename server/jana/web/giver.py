@@ -35,6 +35,15 @@ def authenticate(request: http.Request) -> None:
 
 #: After this long without a poll somebody should have a look.
 SILENT_S = 2 * 86400
+#: A question that was written so long before it came is an old one, or the Kindle's clock is wrong.
+OLD_QUESTION_S = 300
+#: Less room than this on a Kindle is worth a warning. While the app runs, about 50 MB of its memory
+#: disk are free. New cards need 300 MB of the storage.
+LOW_MEMORY_KB = 16 * 1024
+LOW_STORAGE_KB = 300 * 1024
+#: So many crashes of the stock Home in a row, each after the app has tried to help it, mean that it
+#: cannot. Single ones in months are nothing.
+MANY_FAILED = 3
 MAX_LABEL = 30
 
 
@@ -54,14 +63,23 @@ class Card(pydantic.BaseModel):
     warnings: list[str]
 
 
-def _ago(when: int | float | None, now: int) -> str:
-    if when is None:
-        return "never"
-    seconds = round(now - when)
+def _span(seconds: int) -> str:
     for size, unit in ((86400, "days"), (3600, "hours"), (60, "minutes")):
         if seconds >= 2 * size:
-            return f"{seconds // size} {unit} ago"
-    return f"{seconds} seconds ago"
+            return f"{seconds // size} {unit}"
+    return f"{seconds} seconds"
+
+
+def _ago(when: int | float | None, now: int) -> str:
+    return "never" if when is None else f"{_span(round(now - when))} ago"
+
+
+def _size(kb: int | None) -> str:
+    if kb is None:
+        return "unknown"
+    if kb < 1024:
+        return f"{kb} KB"
+    return f"{kb / 1024:.1f} MB" if kb < 10240 else f"{kb // 1024} MB"
 
 
 def _warnings(device: models.Device, now: int) -> list[str]:
@@ -70,15 +88,54 @@ def _warnings(device: models.Device, now: int) -> list[str]:
         found.append("It has been silent for days. Off, out of Wi-Fi, or an open book?")
     if report.power.battery is not None and report.power.battery <= 15:
         found.append(f"The battery is at {report.power.battery} %.")
-    if report.refused_app:
+    if report.refused_app and report.refused_app > (report.app or 0):
         found.append(f"App version {report.refused_app} did not start; it went back.")
     if report.fails:
         found.append(f"{report.fails} polls failed before this one.")
     if report.bad_sigs:
         found.append(f"{report.bad_sigs} answers had a wrong signature.")
-    if report.clock_skew_s and abs(report.clock_skew_s) > 300:
-        found.append(f"Its clock is {report.clock_skew_s} seconds off.")
+    skew_s = report.clock_skew_s or 0
+    if device.repeats:
+        found.append(
+            f"It is stuck: the same question has come {device.repeats + 1} times. It can neither"
+            " write a new one nor keep our answer, most likely because its memory disk is full. To"
+            " restart it, hold the power button for about 15 seconds, then open the app again."
+        )
+    elif skew_s < -OLD_QUESTION_S:
+        found.append(
+            f"Its last question was {_span(-skew_s)} old when it came. When the next one is as"
+            " well, it is stuck and sends an old one again. Else only its clock was wrong."
+        )
+    elif skew_s > OLD_QUESTION_S:
+        found.append(f"Its clock is {_span(skew_s)} ahead.")
+    if report.disk:
+        found += _full_disks(report.disk)
+    if report.home and report.home.failed >= MANY_FAILED:
+        found.append(
+            f"Amazon's Home screen has crashed {report.home.failed} times in a row behind the app,"
+            " although the app tries to help it. That costs battery and room; after ten times the"
+            " app gives up. A restart of the Kindle helps: hold the power button for about 15"
+            " seconds, then open the app again."
+        )
     return found + _quiet_stops(device)
+
+
+def _full_disks(disk: models.DiskReport) -> list[str]:
+    found = []
+    if disk.var_kb is not None and disk.var_kb < LOW_MEMORY_KB:
+        found.append(
+            f"Its memory disk is nearly full: {_size(disk.var_kb)} of 64 MB are free."
+            " Something fills it, and when it is full the app does not start any more. A restart of"
+            " the Kindle empties it."
+        )
+    if disk.us_kb is not None and disk.us_kb < LOW_STORAGE_KB:
+        found.append(f"Its storage is nearly full: {_size(disk.us_kb)} are free.")
+    return found
+
+
+def _stuck(device: models.Device) -> bool:
+    """Its questions reach us, but our answers do not reach its screen."""
+    return device.repeats > 0 or (device.report.clock_skew_s or 0) < -OLD_QUESTION_S
 
 
 def _silent(device: models.Device, now: int) -> bool:
@@ -131,6 +188,7 @@ def overview(request: http.Request) -> http.Response:
         max_label=MAX_LABEL,
         messages=store.messages(),
         ago=lambda when: _ago(when, now),
+        size=_size,
         sources=sources,
         releases=releases.published(),
         public_url=config.settings.public_url,
@@ -257,7 +315,7 @@ def delete_message(request: http.Request, message_id: str) -> http.Response:
 def health(request: http.Request) -> http.Response:
     """For a monitor: 200 while the key can sign, the database can be read and the disk written."""
     now = store.now()
-    silent = sum(_silent(device, now) for device in store.devices())
+    devices = store.devices()
     broken = [] if signing.has_key() else ["key"]
     if not store.copied_lately():
         broken.append("data")
@@ -270,6 +328,7 @@ def health(request: http.Request) -> http.Response:
         "ok": not broken,
         "broken": broken,
         "sources_down": down,
-        "silent_kindles": silent,
+        "silent_kindles": sum(_silent(device, now) for device in devices),
+        "stuck_kindles": sum(_stuck(device) for device in devices),
     }
     return http.as_json(answer, 503 if broken else 200)

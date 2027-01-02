@@ -6,8 +6,9 @@
 #   tools/server.sh status                        running or not, and where
 #   tools/server.sh log                           follow its log
 #   tools/server.sh fg [--host H] [--port P]      run it in the foreground
-#   tools/server.sh publish FILE.json             offer a signed release to the Kindles, as
-#                                                 tools/release.sh made it
+#   tools/server.sh publish FILE.json [--only ID] offer a signed release to the Kindles, as
+#                                                 tools/release.sh made it, or only to the
+#                                                 one with this id, such as d-3f9c2a7b1e4d
 #   tools/server.sh check                         all tests, linters and type checks
 #   tools/server.sh kindle [--battery] [--lang en] [--out DIR]
 #                                                 one poll by a pretend Kindle, which the first one
@@ -107,8 +108,9 @@ fg)
     ;;
 publish)
     release="$(realpath "${1:?which JSON file?}")"
+    shift
     prepare
-    .venv/bin/python -m jana publish "$release"
+    .venv/bin/python -m jana publish "$release" "$@"
     ;;
 check) check ;;
 kindle)

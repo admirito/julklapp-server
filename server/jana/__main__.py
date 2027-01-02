@@ -42,6 +42,7 @@ def main() -> None:
     build.add_argument("outdir", type=pathlib.Path)
     publish = commands.add_parser("publish", help="offer a signed release to the Kindles")
     publish.add_argument("release", type=pathlib.Path, help="its JSON file")
+    publish.add_argument("--only", metavar="ID", help="the only Kindle to offer it to, by its id")
     args = parser.parse_args()
 
     os.umask(0o077)  # the database holds an address and the family's messages
@@ -54,8 +55,8 @@ def main() -> None:
     elif args.command == "build":
         print(pack.build(args.outdir))
     else:
-        release = releases.publish(args.release)
-        print(f"published {release.kind} {release.version}")
+        release = releases.publish(args.release, args.only)
+        print(f"published {release.kind} {release.version} for {release.only or 'every Kindle'}")
 
 
 if __name__ == "__main__":

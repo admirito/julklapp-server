@@ -17,6 +17,13 @@
 <dt>Last poll</dt><dd>{{ card.last_poll }}{% if report.showing %}; it shows "{{ report.showing }}" in phase "{{ report.page }}"{% endif %}</dd>
 <dt>Power</dt><dd>{{ "charger" if report.power.source == "mains" else "battery" }}{% if report.power.battery is not none %}, {{ report.power.battery }} %{% endif %}</dd>
 <dt>Versions</dt><dd>app {{ report.app }}, cards {{ report.pack }}, KOReader {{ report.koreader }}</dd>
+{% if report.disk %}
+{% set disk = report.disk %}
+<dt>Free room</dt><dd>{{ size(disk.var_kb) }} in its memory disk, {{ size(disk.us_kb) }} on its storage</dd>
+<dt>Metrics files</dt><dd>{{ disk.found }} ({{ size(disk.found_kb) }}) removed when the app started, {{ disk.came }} since then; {{ size(disk.records_kb) }} of records wait</dd>
+{% endif %}
+{% if report.home %}<dt>Amazon's Home</dt><dd>{{ report.home.crashes }} crashes behind the app since it started{% if report.home.closed %}; its screen about a critical error was there, and the app has closed it{% endif %}</dd>
+{% endif %}
 {% if device.place %}
 <dt>Shows</dt><dd>"{{ device.main }}" first, in {{ {"de": "German", "en": "English"}[device.language] }}</dd>
 <dt>On battery</dt><dd>{% if report.battery_interval_s %}wakes every {{ report.battery_interval_s // 60 }} minutes{% elif report.battery_interval_s == 0 %}wakes only with the power button{% else %}unknown{% endif %}</dd>
@@ -91,10 +98,10 @@
 </table></div>
 <p></p>
 <div class="table"><table>
-<tr><th>Published update</th><th>Version</th><th>Size</th></tr>
+<tr><th>Published update</th><th>Version</th><th>Size</th><th>For</th></tr>
 {% for release in releases %}
-<tr><td>{{ release.kind }}</td><td>{{ release.version }}</td><td>{{ (release.bytes / 1000)|round|int }} KB</td></tr>
-{% else %}<tr><td colspan="3">none</td></tr>
+<tr><td>{{ release.kind }}</td><td>{{ release.version }}</td><td>{{ (release.bytes / 1000)|round|int }} KB</td><td>{{ "every Kindle" if not release.only else "only " ~ names[release.only] if release.only in names else "only " ~ release.only ~ ", which is no Kindle here" }}</td></tr>
+{% else %}<tr><td colspan="4">none</td></tr>
 {% endfor %}
 </table></div>
 {% endblock %}

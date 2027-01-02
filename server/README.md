@@ -17,7 +17,7 @@ one.
 | A pretend Kindle | `tools/server.sh kindle [--battery] [--lang en] [--out DIR]` |
 | The card pack, icon and gift cards | `tools/build.sh [OUTDIR]` |
 | Make the keys and the admin password | `tools/keys.sh [DIR]`; `start` does it by itself |
-| Offer an update | `tools/server.sh publish FILE.json`, with the JSON file from `tools/release.sh` (CONTRACT.md 2.5) |
+| Offer an update | `tools/server.sh publish FILE.json`, with the JSON file from `tools/release.sh` (CONTRACT.md 2.5). To one Kindle only: `--only` and its id |
 
 Data, keys and logs go into the folder `local/`, which git ignores. Settings are environment
 variables; `tools/server.sh` also reads them from `local/server.env`:
@@ -188,7 +188,9 @@ speaks plain HTTP to its own host; a reverse proxy there does HTTPS.
 **Watch:** `GET /health` answers 200 while the server works and 503 when not. Then `broken` names
 the reason: `key`, when answers cannot be signed, or `data`, when the hourly copy of the database
 has failed for two hours, such as on a full disk. In every answer, `sources_down` names a data
-source that has failed for an hour, and `silent_kindles` counts those without a word for two days.
+source that has failed for an hour, `silent_kindles` counts those without a word for two days, and
+`stuck_kindles` those whose questions come but to whom no answer gets through (CONTRACT.md 2.4). These say
+nothing about the server itself, so they never make it a 503: a restart of the server would not help.
 `/admin` shows each Kindle, its last contact and its warnings. With more than one, give each a label there:
 the messages and the questions before "Start over" then say which one is meant. Its owner never sees it.
 
@@ -206,7 +208,9 @@ never replaces them.
 **Publish an update there:** run `publish` at home, then copy what it put into `releases/` of the
 data folder there into `data/releases/` on the host: first the files that are named by their hash,
 then the JSON files. They must be readable for the user that the server runs as; `/admin` lists what
-it offers. The pictures of the offline cards need about 120 MB there.
+it offers, and to whom. A release for one Kindle only has its JSON file in a folder with the id of that Kindle, which
+goes along. A server from before these folders existed does not look into them and offers it to nobody, so update the
+server first. The pictures of the offline cards need about 120 MB there.
 
 **The end:** the online part ends by itself on the last day shown on `/admin`. Keep the server for a
 few more weeks, so the Kindle hears the goodbye, then remove the container, its folder and the name.

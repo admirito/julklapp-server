@@ -5,15 +5,18 @@ import datetime
 import hashlib
 import io
 import json
+import os
 import pathlib
 import secrets
+import shutil
 import subprocess
+import sys
 
 from cryptography import exceptions
 import PIL.Image
 import pytest
 
-from jana import config, protocol, releases, signing, store
+from jana import __main__ as command_line, config, protocol, releases, signing, store
 from jana.web import http
 from tests import conftest, fakes, kindle
 
@@ -216,7 +219,11 @@ def test_the_kindle_learns_where_it_stands(
 
 
 def _publish(
-    folder: pathlib.Path, kind: releases.Kind, version: int, content: bytes
+    folder: pathlib.Path,
+    kind: releases.Kind,
+    version: int,
+    content: bytes,
+    only: str | None = None,
 ) -> releases.Release:
     description_file = folder / f"{kind}-{version}.json"
     signed = description_file.with_suffix(releases.SIGNED[kind])
@@ -232,7 +239,7 @@ def _publish(
         "sig": base64.b64encode(signature).decode(),
     }
     description_file.write_text(json.dumps(description))
-    return releases.publish(description_file)
+    return releases.publish(description_file, only)
 
 
 def _publish_cards(folder: pathlib.Path, version: int, *pictures: bytes) -> None:
@@ -245,7 +252,9 @@ def _publish_cards(folder: pathlib.Path, version: int, *pictures: bytes) -> None
     _publish(folder, "cards", version, json.dumps(index).encode())
 
 
-def test_only_newer_releases_are_offered(reader: kindle.Kindle, tmp_path: pathlib.Path) -> None:
+def test_only_newer_releases_are_offered(
+    reader: kindle.Kindle, tmp_path: pathlib.Path, giver: fakes.Phone
+) -> None:
     assert reader.poll()["updates"] == {}
     _publish_cards(tmp_path, 1, b"old")
     _publish(tmp_path, "app", 2, b"two")
@@ -259,6 +268,10 @@ def test_only_newer_releases_are_offered(reader: kindle.Kindle, tmp_path: pathli
         reader.send("GET", path, {}, b"")
     reader.extra = {"refused_app": 3}
     assert reader.poll()["updates"]["app"]["version"] == 2
+    assert "App version 3 did not start; it went back." in giver.get("/admin")
+    reader.extra = {"refused_app": 3, "app": 4}
+    reader.poll()
+    assert "did not start" not in giver.get("/admin")
     reader.extra = {"app": 3}
     assert reader.poll()["updates"] == {}
 
@@ -295,6 +308,70 @@ def test_an_unusable_release_never_costs_an_answer(
     assert reader.poll()["updates"]["app"]["version"] == 2
 
 
+def test_a_release_can_go_to_one_kindle_first(
+    reader: kindle.Kindle, keys: pathlib.Path, tmp_path: pathlib.Path, giver: fakes.Phone
+) -> None:
+    other = kindle.Kindle(reader.send, keys / "server-pub.pem")
+    other.register(conftest.PASSWORD)
+    first = reader.stored["device"]
+
+    def offered() -> list[int | None]:
+        answers = [one.poll()["updates"].get("app") for one in (reader, other)]
+        return [offer and offer["version"] for offer in answers]
+
+    _publish(tmp_path, "app", 6, b"six")
+    _publish(tmp_path, "app", 7, b"seven", only=first)
+    assert offered() == [7, 6]
+    assert "only" not in reader.poll()["updates"]["app"]
+    giver.post(f"/admin/{first}/label", label="First")
+    page = giver.get("/admin")
+    assert "<td>every Kindle</td>" in page
+    assert "<td>only First</td>" in page
+    # The JSON files that a server looks at which knows nothing of this.
+    folder = config.settings.var / "releases"
+    assert [file.name for file in folder.glob("*.json")] == ["app-6.json"]
+    # The same file again, now for all.
+    releases.publish(tmp_path / "app-7.json")
+    assert offered() == [7, 7]
+
+
+def test_the_command_line_hands_the_kindle_on(
+    reader: kindle.Kindle,
+    tmp_path: pathlib.Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _publish(tmp_path, "app", 7, b"seven")
+    shutil.rmtree(config.settings.var / "releases")
+    file = str(tmp_path / "app-7.json")
+    monkeypatch.setattr(os, "umask", lambda mask: 0)  # it would stay for the other tests
+    for more, whom, offered in (
+        (["--only", "d-0123456789ab"], "d-0123456789ab", False),
+        ([], "every Kindle", True),
+    ):
+        monkeypatch.setattr(sys, "argv", ["jana", "publish", file, *more])
+        command_line.main()
+        assert capsys.readouterr().out == f"published app 7 for {whom}\n"
+        assert ("app" in reader.poll()["updates"]) == offered
+
+
+@pytest.mark.parametrize("typo", ["d-0123456789a", "D-0123456789AB", "First", "", "..", "app-7"])
+def test_a_mistyped_kindle_gets_no_release(
+    typo: str, reader: kindle.Kindle, tmp_path: pathlib.Path
+) -> None:
+    with pytest.raises(ValueError, match="is not the id of a Kindle"):
+        _publish(tmp_path, "app", 7, b"seven", only=typo)
+    assert reader.poll()["updates"] == {}
+
+
+def test_a_release_for_an_unknown_kindle_reaches_nobody(
+    reader: kindle.Kindle, tmp_path: pathlib.Path, giver: fakes.Phone
+) -> None:
+    _publish(tmp_path, "app", 7, b"seven", only="d-0123456789ab")
+    assert reader.poll()["updates"] == {}
+    assert "only d-0123456789ab, which is no Kindle here" in giver.get("/admin")
+
+
 def test_a_damaged_release_is_not_published(tmp_path: pathlib.Path) -> None:
     _publish(tmp_path, "app", 2, b"good")
     (tmp_path / "app-2.tar").write_bytes(b"bad!")
@@ -311,6 +388,59 @@ def test_a_damaged_release_is_not_published(tmp_path: pathlib.Path) -> None:
     picture.write_bytes(b"bad!")
     with pytest.raises(ValueError, match="damaged"):
         releases.publish(tmp_path / "cards-2.json")
+
+
+# --- its disks -------------------------------------------------------------------------------
+
+DISK = {"var_kb": 52000, "us_kb": 5_000_000, "records_kb": 1500}
+DISK |= {"found": 310, "found_kb": 51000, "came": 0}
+
+
+def test_the_giver_sees_how_full_the_disks_are(reader: kindle.Kindle, giver: fakes.Phone) -> None:
+    reader.poll()
+    assert "Free room" not in giver.get("/admin")  # an app before version 7 says nothing
+    reader.extra = {"disk": DISK}
+    reader.poll()
+    page = giver.get("/admin")
+    assert "50 MB in its memory disk, 4882 MB on its storage" in page
+    assert "310 (49 MB) removed when the app started, 0 since then; 1.5 MB of records wait" in page
+    assert "nearly full" not in page
+    reader.extra = {"disk": DISK | {"var_kb": 9000}}
+    reader.poll()
+    assert "memory disk is nearly full: 8.8 MB of 64 MB are free" in giver.get("/admin")
+    reader.extra = {"disk": DISK | {"us_kb": 200_000, "records_kb": 36}}
+    reader.poll()
+    page = giver.get("/admin")
+    assert "storage is nearly full: 195 MB are free" in page
+    assert "36 KB of records wait" in page
+
+
+@pytest.mark.parametrize("odd", ["full", [1], {"var_kb": "much"}, {"var_kb": -1}, {"came": [1]}])
+def test_an_odd_report_of_the_disks_never_fails_a_poll(
+    odd: object, reader: kindle.Kindle, giver: fakes.Phone
+) -> None:
+    reader.extra = {"disk": odd}
+    assert reader.poll()["mode"] == "setup"
+    assert "Free room" not in giver.get("/admin")
+
+
+def test_the_giver_sees_how_the_stock_home_is_doing(
+    reader: kindle.Kindle, giver: fakes.Phone
+) -> None:
+    reader.extra = {"home": {"crashes": 2, "closed": True}}
+    reader.poll()
+    page = giver.get("/admin")
+    assert "2 crashes behind the app" in page
+    assert "the app has closed it" in page
+    assert "has crashed" not in page
+    reader.extra = {"home": {"crashes": 9, "failed": 1, "closed": False}}
+    reader.poll()
+    assert "has crashed" not in giver.get("/admin")  # in months that is nothing
+    reader.extra = {"home": {"crashes": 9, "failed": 4, "closed": False}}
+    reader.poll()
+    assert "Home screen has crashed 4 times in a row behind the app" in giver.get("/admin")
+    reader.extra = {"home": "fine"}
+    assert reader.poll()["mode"] == "setup"
 
 
 # --- the end ---------------------------------------------------------------------------------

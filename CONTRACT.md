@@ -41,12 +41,15 @@ The device trusts only signed answers.
  "app": 3, "pack": 2, "koreader": "v2026.07.1", "clock": 1797300000, "lang": "de",
  "main": "today", "power": {"source": "mains", "battery": 87}, "battery_interval_s": 1800, "showing": "page",
  "state": {"page": "online", "last_ok": 1797299880, "fails": 0, "bad_sigs": 0},
- "have": {"pages": ["9f2b...64 hex"], "messages": "a1b2c3d4"}, "read": ["m-7"], "box": false}
+ "have": {"pages": ["9f2b...64 hex"], "messages": "a1b2c3d4"}, "read": ["m-7"], "box": false,
+ "disk": {"var_kb": 52560, "us_kb": 5211040, "records_kb": 1480, "found": 0, "found_kb": 0, "came": 0},
+ "home": {"crashes": 0, "failed": 0, "closed": false}}
 ```
 
 - `device` is `d-` plus 12 hex, the token 32 hex; the server knows both from the installer (2.5).
   An unknown device or a wrong token gets 401.
-- `nonce`: 16 random bytes in hex, new each time. `clock`: the device's own time. `power.source`:
+- `nonce`: 16 random bytes in hex, new each time. So a nonce that comes twice means a Kindle that cannot
+  write a new question, and the server calls it stuck (2.4). `clock`: the device's own time. `power.source`:
   `mains` or `battery`. `showing`: the screen in a word, such as `page`, `card`, `menu`, `message`,
   `setup` or `reading`. `state.page`: the phase: `setup`, `online`, `outage`, `long_outage` or
   `ended`. Both are only shown on `/admin`.
@@ -64,6 +67,14 @@ The device trusts only signed answers.
   list it holds, `""` for none. `read`: ids of messages read on the Kindle, or of all of them when its
   owner has switched messages off. `box`: true while it has an unread message that it wrote itself
   (Jana's birthdays), so the pages need `room` for it.
+- `disk`, from app version 7 on: how full the disks are, only for `/admin`. `var_kb` and `us_kb`: free KB in `/var`,
+  64 MB of memory that the whole system of the Kindle shares, and on its storage. `found` and `found_kb`: how many files
+  of the stock metrics service the app found in `/var` when it started, and removed; `came`: how many since then.
+  `records_kb`: what that service still wants to send.
+- `home`, from app version 7 on: how the stock Home is doing, which runs on behind the app, only for `/admin`. `crashes`: how
+  often it has crashed since the app started. `failed`: how many of these came one after another although the app tried to
+  prevent them; after ten it stops trying. `closed`: true when the stock system's screen about a critical error was there
+  at the start of the app, and the app has closed it.
 
 Only `v`, `device` and `nonce` are required; a missing or odd optional field never fails a poll. An
 empty list may arrive as `{}`, since Lua has one kind of table for both.
@@ -149,7 +160,10 @@ the same list, with ids such as `jana-welcome`.
 ### 2.4 The giver's page
 
 `/admin` shows each Kindle with its last poll, its current pictures and its warnings, all messages, the
-published updates, and the state of the data sources. The giver can pause, resume or end the online
+published updates, and the state of the data sources. A Kindle counts as stuck when the same question comes again, or
+when one was written more than 5 minutes before it came: then our answers do not reach its screen.
+
+The giver can pause, resume or end the online
 part, set its last day, start over for a new owner, make new links after a leak, and delete messages.
 A label, which only this page shows, tells several Kindles apart; each message names its Kindle by it.
 
@@ -168,7 +182,8 @@ grows. The master key signs one file of each: the archive of the app, and the in
    `{"kind": "app", "version": 3, "sha256": "...", "bytes": 61234, "sig": "<base64 DER>"}`. `sha256`, `bytes`
    and `sig` are those of the signed file.
 2. `tools/server.sh publish FILE.json` gives it to the server, which only stores and serves it.
-   Only step 1 needs the master key.
+   Only step 1 needs the master key. With `--only d-3f9c2a7b1e4d` only that Kindle is offered it. Later the
+   same file can be published for all: who is offered it is not part of what is signed.
 3. An answer names the newest one the Kindle does not have yet:
    `"updates": {"app": {"version": 3, "sha256": "...", "bytes": 61234, "sig": "..."}, "cards": {...}}`.
    An entry is there only when its version is higher than the request's `app`, or `pack` for the cards, and

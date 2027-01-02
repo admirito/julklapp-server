@@ -4,6 +4,10 @@
 that it signs: the archive of an app, or the index of a card pack. The pictures that an index names
 are there too, once for all packs. Every file except the JSON files is named by its sha256.
 
+A release for one Kindle only has its JSON file in a folder with the id of that Kindle, such as
+`VAR/releases/d-3f9c2a7b1e4d/app-7.json`. A server that does not know these folders offers it to
+nobody.
+
 They are signed on the giver's laptop with a key this server never sees; here they are only kept
 and served.
 """
@@ -13,6 +17,7 @@ import hashlib
 import logging
 import os
 import pathlib
+import re
 import typing
 
 import pydantic
@@ -41,6 +46,8 @@ class Release(Offer):
     """One published release."""
 
     kind: Kind
+    #: The id of the only Kindle that gets it; None is every Kindle. The folder says it.
+    only: str | None = None
 
 
 type Picture = typing.Annotated[str, pydantic.Field(pattern=r"^[0-9a-f]{64}\.png$")]
@@ -70,9 +77,11 @@ def _folder() -> pathlib.Path:
 def published() -> list[Release]:
     """Every release whose signed file is here, the newest first."""
     found = []
-    for file in _folder().glob("*.json"):
+    for file in (*_folder().glob("*.json"), *_folder().glob("d-*/*.json")):
         try:
             release = Release.model_validate_json(file.read_bytes())
+            if file.parent != _folder():
+                release.only = file.parent.name
         except (OSError, ValueError) as error:
             # A bad or unreadable file must never cost a Kindle its answer.
             log.warning("%s is no usable release: %r", file.name, error)
@@ -88,16 +97,18 @@ def stored(sha256: str) -> pathlib.Path | None:
     return path if path.is_file() and os.access(path, os.R_OK) else None
 
 
-def offers(report: models.Report) -> dict[Kind, Offer]:
-    """The releases that are newer than what the Kindle runs, at most one per kind."""
+def offers(device: models.Device) -> dict[Kind, Offer]:
+    """The releases for this Kindle that are newer than what it runs, at most one per kind."""
+    report = device.report
     installed: dict[Kind, int | None] = {"app": report.app, "cards": report.pack}
     offered: dict[Kind, Offer] = {}
     for release in published():
         version = installed[release.kind]
         refused = release.kind == "app" and release.version == report.refused_app
         newer = version is not None and release.version > version
-        if newer and not refused and release.kind not in offered:
-            offered[release.kind] = Offer(**release.model_dump(exclude={"kind"}))
+        ours = release.only in (None, device.id)
+        if newer and ours and not refused and release.kind not in offered:
+            offered[release.kind] = Offer(**release.model_dump(exclude={"kind", "only"}))
     return offered
 
 
@@ -115,8 +126,11 @@ def _signed_files(
     yield release.sha256, content
 
 
-def publish(description: pathlib.Path) -> Release:
-    """Take over a release that `tools/release.sh` made, by its JSON file."""
+def publish(description: pathlib.Path, only: str | None = None) -> Release:
+    """Take over a release that `tools/release.sh` made, by its JSON file. With `only`, the id of a
+    Kindle, nobody else is offered it."""
+    if only is not None and not re.fullmatch(r"d-[0-9a-f]{12}", only):
+        raise ValueError(f"{only!r} is not the id of a Kindle, such as d-3f9c2a7b1e4d")
     release = Release.model_validate_json(description.read_bytes())
     signed = description.with_suffix(SIGNED[release.kind])
     content = signed.read_bytes()
@@ -131,5 +145,8 @@ def publish(description: pathlib.Path) -> Release:
             partial = _folder() / f"{sha256}.partial"
             partial.write_bytes(data)
             partial.replace(_folder() / sha256)
-    (_folder() / f"{release.kind}-{release.version}.json").write_bytes(description.read_bytes())
+    offered_in = _folder() / only if only else _folder()
+    offered_in.mkdir(exist_ok=True)
+    (offered_in / f"{release.kind}-{release.version}.json").write_bytes(description.read_bytes())
+    release.only = only
     return release

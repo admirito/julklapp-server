@@ -85,6 +85,34 @@ class PowerReport(pydantic.BaseModel):
     battery: int | None = None
 
 
+type Count = typing.Annotated[int, pydantic.Field(ge=0, le=10**12)]
+
+
+class DiskReport(pydantic.BaseModel):
+    """How full the Kindle's disks are, and what its app has removed there (CONTRACT.md 2.1)."""
+
+    #: Free KB in /var, the 64 MB of memory that its whole system shares, and on the storage.
+    var_kb: Count | None = None
+    us_kb: Count | None = None
+    #: What the Kindle's metrics service still wants to send.
+    records_kb: Count | None = None
+    #: Files of that service which the app found in /var when it started, and how many came since.
+    found: Count | None = None
+    found_kb: Count | None = None
+    came: Count | None = None
+
+
+class HomeReport(pydantic.BaseModel):
+    """How the stock Home of the Kindle is doing behind the app (CONTRACT.md 2.1)."""
+
+    #: How often it has crashed since the app started.
+    crashes: Count = 0
+    #: How many crashes in a row the app could not prevent, although it tried. At ten it gives up.
+    failed: Count = 0
+    #: Amazon's screen after six crashes was there when the app started, and the app has closed it.
+    closed: bool = False
+
+
 class Report(pydantic.BaseModel):
     """What the last poll said about the Kindle's health."""
 
@@ -102,6 +130,9 @@ class Report(pydantic.BaseModel):
     page: str | None = None
     fails: int | None = None
     bad_sigs: int | None = None
+    #: None from an app before version 7.
+    disk: DiskReport | None = None
+    home: HomeReport | None = None
 
 
 class Device(pydantic.BaseModel):
@@ -143,6 +174,9 @@ class Device(pydantic.BaseModel):
     #: The language chosen on the Kindle, as it named it in its last poll.
     device_lang: Lang | None
     report: Report
+    #: The nonce of its last question, and how often that very question has come again.
+    last_nonce: str = ""
+    repeats: int = 0
 
     @property
     def language(self) -> Lang:

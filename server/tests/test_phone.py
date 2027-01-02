@@ -542,6 +542,51 @@ def test_a_monitor_learns_about_a_silent_kindle(
     assert '"silent_kindles": 1' in phone.get("/health")
 
 
+def test_a_kindle_that_repeats_itself_is_called_stuck(
+    reader: kindle.Kindle, phone: fakes.Phone, giver: fakes.Phone, clock: fakes.Clock
+) -> None:
+    store.back_up(datetime.date.today())
+    sent: list[tuple[str, str, dict[str, str], bytes]] = []
+    send = reader.send
+
+    def remember(method: str, path: str, headers: dict[str, str], body: bytes) -> bytes:
+        sent.append((method, path, headers, body))
+        return send(method, path, headers, body)
+
+    def stuck() -> bool:
+        return '"stuck_kindles": 1' in phone.get("/health")
+
+    reader.send = remember
+    reader.extra = {"clock": clock.now}
+    reader.poll(download=False)
+    assert not stuck()
+    # It cannot write a new question, so the file with the old one goes out again.
+    for times in (2, 3):
+        clock.later(minutes=1)
+        send(*sent[0])
+        assert f"the same question has come {times} times" in giver.get("/admin")
+        assert stuck()
+        assert phone.status == 200  # the server itself is well
+    reader.extra = {"clock": clock.now}
+    reader.poll()
+    assert "It is stuck" not in giver.get("/admin")
+    assert not stuck()
+
+
+def test_an_old_question_is_suspicious(
+    reader: kindle.Kindle, phone: fakes.Phone, giver: fakes.Phone, clock: fakes.Clock
+) -> None:
+    """The server may have been restarted or updated, and sees a stuck Kindle for the first time."""
+    reader.extra = {"clock": clock.now - 7200}
+    reader.poll()
+    assert "Its last question was 2 hours old when it came" in giver.get("/admin")
+    assert '"stuck_kindles": 1' in phone.get("/health")
+    reader.extra = {"clock": clock.now + 7200}
+    reader.poll()
+    assert "Its clock is 2 hours ahead" in giver.get("/admin")
+    assert '"stuck_kindles": 0' in phone.get("/health")
+
+
 def test_a_monitor_learns_about_a_failing_copy(phone: fakes.Phone) -> None:
     assert '"broken": ["data"]' in phone.get("/health")
     assert phone.status == 503
